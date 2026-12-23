@@ -844,6 +844,14 @@ function doPost(e) {
         return base.includes(s.upiId || '') ? base : `${base}\n\nPay via UPI ID: ${s.upiId || 'bhadrechaelectronics@upi'}`;
       }
 
+      function hasWhatsApp(cust) {
+        const digits = String((cust && cust.phone) || '').replace(/\D/g, '');
+        return digits.length >= 10;
+      }
+      function formatPhoneOrEmpty(phone) {
+        const digits = String(phone || '').replace(/\D/g, '');
+        return digits.length >= 10 ? `+${escapeHtml(state.data.settings.countryCode || '91')} ${escapeHtml(digits)}` : 'No WhatsApp details';
+      }
       function buildWhatsAppUrl(cust, stats) {
         const cc = (state.data.settings.countryCode || '91').replace(/\D/g, '');
         const cleanPhone = String(cust.phone || '').replace(/\D/g, '');
@@ -995,13 +1003,17 @@ function doPost(e) {
           showToast('Verify your Sender WhatsApp Number first!', 'error');
           return;
         }
-        const pendingList = state.data.customers
+        const dueUnnotified = state.data.customers
           .map((c) => ({ c, st: getCustomerStats(c) }))
           .filter((x) => x.st.balance > 0 && !x.st.notifiedThisMonth)
           .sort((a, b) => b.st.urgencyScore - a.st.urgencyScore);
+        const pendingList = dueUnnotified.filter((x) => hasWhatsApp(x.c));
+        const skippedCount = dueUnnotified.length - pendingList.length;
 
         if (pendingList.length === 0) {
-          showToast('All due customers have already been notified this month!');
+          showToast(skippedCount > 0
+            ? `${skippedCount} due customer(s) have no WhatsApp details.`
+            : 'All due customers have already been notified this month!');
           return;
         }
 
@@ -1319,7 +1331,7 @@ function doPost(e) {
                     <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0">
                       <span class="text-sm font-bold text-slate-900">${formatINR(st.balance)}</span>
                       <button type="button" data-show-qr="${c.id}" class="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-700" title="Show UPI QR"><i data-lucide="qr-code" class="w-4 h-4"></i></button>
-                      <a href="${buildWhatsAppUrl(c, st)}" target="_blank" rel="noopener noreferrer" data-wa-notify="${c.id}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i><span>WhatsApp</span></a>
+                      ${hasWhatsApp(c) ? `<a href="${buildWhatsAppUrl(c, st)}" target="_blank" rel="noopener noreferrer" data-wa-notify="${c.id}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i><span>WhatsApp</span></a>` : `<span class="px-2 py-1 rounded-lg bg-slate-100 text-slate-500 text-[11px] font-medium">No WhatsApp details</span>`}
                     </div>
                   </div>
                 `).join('')}
@@ -1415,7 +1427,7 @@ function doPost(e) {
                       ${renderStatusBadge(st)}
                     </div>
                     <div class="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
-                      <span class="inline-flex items-center gap-1 font-medium"><i data-lucide="phone" class="w-3.5 h-3.5 text-slate-400"></i> +${escapeHtml(state.data.settings.countryCode)} ${escapeHtml(c.phone)}</span>
+                      <span class="inline-flex items-center gap-1 font-medium"><i data-lucide="phone" class="w-3.5 h-3.5 text-slate-400"></i> ${formatPhoneOrEmpty(c.phone)}</span>
                       ${c.address ? `<span class="inline-flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400"></i> ${escapeHtml(c.address)}</span>` : ''}
                       <span class="inline-flex items-center gap-1"><i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400"></i> Deadline: <strong class="text-slate-800">${formatDate(c.deadline)}</strong></span>
                     </div>
@@ -1423,7 +1435,7 @@ function doPost(e) {
                   <div class="flex flex-wrap items-center gap-2">
                     <button type="button" data-add-txn="${c.id}" data-txn-type="credit" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Add Bill</button>
                     <button type="button" data-add-txn="${c.id}" data-txn-type="payment" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Pay</button>
-                    ${st.balance > 0 ? `<button type="button" data-show-qr="${c.id}" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-800 text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="qr-code" class="w-3.5 h-3.5 text-blue-600"></i> UPI QR</button><a href="${buildWhatsAppUrl(c, st)}" target="_blank" rel="noopener noreferrer" data-wa-notify="${c.id}" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp</a>` : ''}
+                    ${st.balance > 0 ? `<button type="button" data-show-qr="${c.id}" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-800 text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="qr-code" class="w-3.5 h-3.5 text-blue-600"></i> UPI QR</button>${hasWhatsApp(c) ? `<a href="${buildWhatsAppUrl(c, st)}" target="_blank" rel="noopener noreferrer" data-wa-notify="${c.id}" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp</a>` : `<span class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-500 text-[11px] font-medium">No WhatsApp details</span>`}` : ''}
                     <button type="button" data-open-customer="${c.id}" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">Full Ledger →</button>
                   </div>
                 </div>
@@ -1478,7 +1490,7 @@ function doPost(e) {
                       <tr class="hover:bg-slate-50/70 transition-colors">
                         <td class="px-5 py-3.5">
                           <button type="button" data-open-customer="${c.id}" class="font-bold text-slate-900 hover:text-blue-600 text-left block">${escapeHtml(c.name)}</button>
-                          <span class="text-xs text-slate-500">+${escapeHtml(state.data.settings.countryCode)} ${escapeHtml(c.phone)}${c.address ? ` • ${escapeHtml(c.address)}` : ''}</span>
+                          <span class="text-xs text-slate-500">${formatPhoneOrEmpty(c.phone)}${c.address ? ` • ${escapeHtml(c.address)}` : ''}</span>
                         </td>
                         <td class="px-4 py-3.5 whitespace-nowrap">${renderStatusBadge(st)}</td>
                         <td class="px-4 py-3.5 whitespace-nowrap text-xs font-medium text-slate-700">${formatDate(c.deadline)}</td>
@@ -1488,7 +1500,7 @@ function doPost(e) {
                         <td class="px-5 py-3.5 whitespace-nowrap text-right">
                           <div class="inline-flex items-center gap-1.5">
                             <button type="button" data-open-customer="${c.id}" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">Open</button>
-                            ${st.balance > 0 ? `<button type="button" data-show-qr="${c.id}" class="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700" title="UPI QR"><i data-lucide="qr-code" class="w-4 h-4"></i></button><a href="${buildWhatsAppUrl(c, st)}" target="_blank" rel="noopener noreferrer" data-wa-notify="${c.id}" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i><span>WA</span></a>` : ''}
+                            ${st.balance > 0 ? `<button type="button" data-show-qr="${c.id}" class="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700" title="UPI QR"><i data-lucide="qr-code" class="w-4 h-4"></i></button>${hasWhatsApp(c) ? `<a href="${buildWhatsAppUrl(c, st)}" target="_blank" rel="noopener noreferrer" data-wa-notify="${c.id}" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i><span>WA</span></a>` : `<span class="px-2 py-1 rounded-lg bg-slate-100 text-slate-500 text-[11px] font-medium">No WA</span>`}` : ''}
                           </div>
                         </td>
                       </tr>
@@ -1507,14 +1519,14 @@ function doPost(e) {
                       <button type="button" data-open-customer="${c.id}" class="text-sm font-bold text-slate-900 hover:text-blue-600 truncate">${escapeHtml(c.name)}</button>
                       ${renderStatusBadge(st)}
                     </div>
-                    <p class="text-[11px] text-slate-500 mt-0.5 truncate">+${escapeHtml(state.data.settings.countryCode)} ${escapeHtml(c.phone)} • Due ${formatDate(c.deadline)}</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5 truncate">${formatPhoneOrEmpty(c.phone)} • Due ${formatDate(c.deadline)}</p>
                   </div>
                   <div class="text-right shrink-0 flex items-center gap-2">
                     <div>
                       <span class="block text-sm font-bold ${st.balance > 0 ? 'text-rose-600' : 'text-emerald-600'}">${formatINR(st.balance)}</span>
                       <button type="button" data-open-customer="${c.id}" class="text-[11px] font-semibold text-blue-600">Ledger</button>
                     </div>
-                    ${st.balance > 0 ? `<button type="button" data-show-qr="${c.id}" class="p-2 rounded-xl border border-slate-200 text-slate-700" aria-label="UPI QR"><i data-lucide="qr-code" class="w-4 h-4"></i></button><a href="${buildWhatsAppUrl(c, st)}" target="_blank" rel="noopener noreferrer" data-wa-notify="${c.id}" class="p-2 rounded-xl bg-emerald-600 text-white" aria-label="WhatsApp"><i data-lucide="message-circle" class="w-4 h-4"></i></a>` : ''}
+                    ${st.balance > 0 ? `<button type="button" data-show-qr="${c.id}" class="p-2 rounded-xl border border-slate-200 text-slate-700" aria-label="UPI QR"><i data-lucide="qr-code" class="w-4 h-4"></i></button>${hasWhatsApp(c) ? `<a href="${buildWhatsAppUrl(c, st)}" target="_blank" rel="noopener noreferrer" data-wa-notify="${c.id}" class="p-2 rounded-xl bg-emerald-600 text-white" aria-label="WhatsApp"><i data-lucide="message-circle" class="w-4 h-4"></i></a>` : ''}` : ''}
                   </div>
                 </div>
               `).join('')}
@@ -1530,7 +1542,7 @@ function doPost(e) {
                     <div class="flex items-start justify-between gap-2">
                       <div class="min-w-0">
                         <button type="button" data-open-customer="${c.id}" class="text-base font-bold text-slate-900 hover:text-blue-600 text-left truncate block w-full">${escapeHtml(c.name)}</button>
-                        <p class="text-xs text-slate-500 mt-0.5 flex items-center gap-1"><i data-lucide="phone" class="w-3 h-3"></i><span>+${escapeHtml(state.data.settings.countryCode)} ${escapeHtml(c.phone)}</span></p>
+                        <p class="text-xs text-slate-500 mt-0.5 flex items-center gap-1"><i data-lucide="phone" class="w-3 h-3"></i><span>${formatPhoneOrEmpty(c.phone)}</span></p>
                       </div>
                       ${renderStatusBadge(st)}
                     </div>
@@ -1542,7 +1554,7 @@ function doPost(e) {
                   </div>
                   <div class="flex items-center gap-2 pt-1">
                     <button type="button" data-open-customer="${c.id}" class="flex-1 min-h-[38px] px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">Open Account</button>
-                    ${st.balance > 0 ? `<button type="button" data-show-qr="${c.id}" class="min-h-[38px] p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700" title="UPI QR"><i data-lucide="qr-code" class="w-4 h-4"></i></button><a href="${buildWhatsAppUrl(c, st)}" target="_blank" rel="noopener noreferrer" data-wa-notify="${c.id}" class="min-h-[38px] px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i><span>WhatsApp</span></a>` : ''}
+                    ${st.balance > 0 ? `<button type="button" data-show-qr="${c.id}" class="min-h-[38px] p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700" title="UPI QR"><i data-lucide="qr-code" class="w-4 h-4"></i></button>${hasWhatsApp(c) ? `<a href="${buildWhatsAppUrl(c, st)}" target="_blank" rel="noopener noreferrer" data-wa-notify="${c.id}" class="min-h-[38px] px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i><span>WhatsApp</span></a>` : `<span class="px-2 py-1.5 rounded-xl bg-slate-100 text-slate-500 text-[11px] font-medium">No WhatsApp</span>`}` : ''}
                   </div>
                 </div>
               `).join('')}
@@ -1607,7 +1619,7 @@ function doPost(e) {
                   ${st.notifiedThisMonth ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">Notified This Month</span>` : ''}
                 </div>
                 <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
-                  <span class="inline-flex items-center gap-1 font-medium"><i data-lucide="phone" class="w-3.5 h-3.5 text-slate-400"></i> +${escapeHtml(state.data.settings.countryCode)} ${escapeHtml(cust.phone)}</span>
+                  <span class="inline-flex items-center gap-1 font-medium"><i data-lucide="phone" class="w-3.5 h-3.5 text-slate-400"></i> ${formatPhoneOrEmpty(cust.phone)}</span>
                   ${cust.address ? `<span class="inline-flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400"></i> ${escapeHtml(cust.address)}</span>` : ''}
                   <span class="inline-flex items-center gap-1"><i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400"></i> Deadline: <strong class="text-slate-800">${formatDate(cust.deadline)}</strong></span>
                 </div>
@@ -1619,7 +1631,7 @@ function doPost(e) {
                 <button type="button" data-add-txn="${cust.id}" data-txn-type="payment" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs"><i data-lucide="check-circle-2" class="w-4 h-4"></i> Record Payment</button>
                 ${st.balance > 0 ? `
                   <button type="button" data-show-qr="${cust.id}" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-800 text-xs font-semibold inline-flex items-center gap-1.5"><i data-lucide="qr-code" class="w-4 h-4 text-blue-600"></i> UPI QR</button>
-                  <a href="${buildWhatsAppUrl(cust, st)}" target="_blank" rel="noopener noreferrer" data-wa-notify="${cust.id}" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs"><i data-lucide="message-circle" class="w-4 h-4"></i> Send WhatsApp</a>
+                  ${hasWhatsApp(cust) ? `<a href="${buildWhatsAppUrl(cust, st)}" target="_blank" rel="noopener noreferrer" data-wa-notify="${cust.id}" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs"><i data-lucide="message-circle" class="w-4 h-4"></i> Send WhatsApp</a>` : `<span class="px-3 py-2 rounded-xl bg-slate-100 text-slate-500 text-xs font-medium border border-slate-200">No WhatsApp details</span>`}
                 ` : ''}
               </div>
             </div>
@@ -1815,7 +1827,7 @@ function doPost(e) {
                     <div class="flex items-center justify-between md:justify-end gap-2 shrink-0">
                       <span class="text-base font-bold text-rose-600 mr-1">${formatINR(st.balance)}</span>
                       <button type="button" data-show-qr="${c.id}" class="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700" title="Show UPI QR"><i data-lucide="qr-code" class="w-4 h-4"></i></button>
-                      <a href="${buildWhatsAppUrl(c, st)}" target="_blank" rel="noopener noreferrer" data-wa-notify="${c.id}" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1.5"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Notify Now</a>
+                      ${hasWhatsApp(c) ? `<a href="${buildWhatsAppUrl(c, st)}" target="_blank" rel="noopener noreferrer" data-wa-notify="${c.id}" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1.5"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Notify Now</a>` : `<span class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-500 text-xs font-medium">No WhatsApp details</span>`}
                       <button type="button" data-add-txn="${c.id}" data-txn-type="payment" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold">Record Payment</button>
                     </div>
                   </div>
@@ -1924,11 +1936,11 @@ function doPost(e) {
                           : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600">Not yet sent</span>`
                         }
                       </div>
-                      <p class="text-xs text-slate-500 mt-1">WhatsApp: <strong class="text-slate-700">+${escapeHtml(s.countryCode)} ${escapeHtml(c.phone)}</strong> &bull; Pending: <strong class="text-rose-600">${formatINR(st.balance)}</strong></p>
+                      <p class="text-xs text-slate-500 mt-1">WhatsApp: <strong class="text-slate-700">${formatPhoneOrEmpty(c.phone)}</strong> &bull; Pending: <strong class="text-rose-600">${formatINR(st.balance)}</strong></p>
                     </div>
                     <div class="flex items-center gap-2 shrink-0 flex-wrap">
                       <button type="button" data-show-qr="${c.id}" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-800 text-xs font-semibold inline-flex items-center gap-1.5"><i data-lucide="qr-code" class="w-3.5 h-3.5 text-blue-600"></i> QR &amp; UPI</button>
-                      <a href="${buildWhatsAppUrl(c, st)}" target="_blank" rel="noopener noreferrer" data-wa-notify="${c.id}" class="px-3.5 py-2 rounded-xl ${st.notifiedThisMonth ? 'bg-slate-800 hover:bg-slate-900' : 'bg-emerald-600 hover:bg-emerald-700'} text-white text-xs font-semibold inline-flex items-center gap-1.5"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i><span>${st.notifiedThisMonth ? 'Send Again' : 'Send WhatsApp'}</span></a>
+                      ${hasWhatsApp(c) ? `<a href="${buildWhatsAppUrl(c, st)}" target="_blank" rel="noopener noreferrer" data-wa-notify="${c.id}" class="px-3.5 py-2 rounded-xl ${st.notifiedThisMonth ? 'bg-slate-800 hover:bg-slate-900' : 'bg-emerald-600 hover:bg-emerald-700'} text-white text-xs font-semibold inline-flex items-center gap-1.5"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i><span>${st.notifiedThisMonth ? 'Send Again' : 'Send WhatsApp'}</span></a>` : `<span class="px-3 py-2 rounded-xl bg-slate-100 text-slate-500 text-xs font-medium border border-slate-200">No WhatsApp details</span>`}
                     </div>
                   </div>
                 `).join('')}
@@ -2185,9 +2197,9 @@ function doPost(e) {
               <button type="button" id="btn-dl-cust-qr" data-cust-name="${escapeHtml(cust.name)}" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1.5">
                 <i data-lucide="download" class="w-4 h-4"></i> Download QR PNG
               </button>
-              <a href="${buildWhatsAppUrl(cust, st)}" target="_blank" rel="noopener noreferrer" data-wa-notify="${cust.id}" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1.5">
+              ${hasWhatsApp(cust) ? `<a href="${buildWhatsAppUrl(cust, st)}" target="_blank" rel="noopener noreferrer" data-wa-notify="${cust.id}" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1.5">
                 <i data-lucide="message-circle" class="w-4 h-4"></i> Send on WhatsApp
-              </a>
+              </a>` : `<span class="px-3 py-2 rounded-xl bg-slate-100 text-slate-500 text-xs font-medium border border-slate-200">No WhatsApp details</span>`}
             </div>
             <p class="text-[11px] text-slate-500">Tip: Download the QR PNG and attach it directly in the WhatsApp chat — your UPI ID is already pre-filled in the message text.</p>
           </div>
@@ -2240,7 +2252,7 @@ function doPost(e) {
             <input type="hidden" name="id" value="${isEdit ? escapeHtml(existing.id) : ''}" />
             <div><label class="block text-xs font-semibold text-slate-700 mb-1">Customer Full Name *</label><input type="text" name="name" value="${isEdit ? escapeHtml(existing.name) : ''}" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div><label class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp Number (10 digits) *</label><input type="tel" name="phone" value="${isEdit ? escapeHtml(existing.phone) : ''}" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp Number (Optional)</label><input type="tel" name="phone" value="${isEdit ? escapeHtml(existing.phone || '') : ''}" placeholder="10 digits (leave blank if none)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
               <div><label class="block text-xs font-semibold text-slate-700 mb-1">Payment Deadline</label><input type="date" name="deadline" value="${isEdit ? escapeHtml(existing.deadline || '') : offsetDate(15)}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
             </div>
             <div><label class="block text-xs font-semibold text-slate-700 mb-1">Address / Village</label><input type="text" name="address" value="${isEdit ? escapeHtml(existing.address || '') : ''}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
@@ -2323,7 +2335,7 @@ function doPost(e) {
         const isEdit = Boolean(existing), curType = isEdit ? existing.type : defaultType, curStatus = isEdit ? (existing.status || 'paid') : 'paid';
         const curCat = isEdit ? existing.category : (curType === 'in' ? 'Cash Sales' : 'Shop Expense');
         const curMode = isEdit ? existing.mode : 'Cash', curCustId = isEdit ? (existing.customerId || '') : '';
-        const customerOptions = state.data.customers.map((c) => `<option value="${escapeHtml(c.id)}" ${curCustId === c.id ? 'selected' : ''}>${escapeHtml(c.name)} (${escapeHtml(c.phone)})</option>`).join('');
+        const customerOptions = state.data.customers.map((c) => `<option value="${escapeHtml(c.id)}" ${curCustId === c.id ? 'selected' : ''}>${escapeHtml(c.name)} (${hasWhatsApp(c) ? escapeHtml(c.phone) : 'No WhatsApp'})</option>`).join('');
 
         openModal(isEdit ? 'Edit Daily Cashbook Entry' : 'Add Daily Cashbook Entry', `
           <form id="cash-form" class="space-y-4">
@@ -2344,7 +2356,7 @@ function doPost(e) {
               <select name="customerId" id="cash-customer-select" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white"><option value="">— Walk-in / General —</option>${customerOptions}</select>
               <div id="inline-new-customer-box" class="hidden pt-2 border-t border-slate-200 space-y-2.5">
                 <p class="text-[11px] font-bold uppercase tracking-wider text-blue-700">Instant New Customer</p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"><input type="text" name="newCustName" placeholder="Customer Name *" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white" /><input type="tel" name="newCustPhone" placeholder="WhatsApp (10 digits) *" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white" /></div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"><input type="text" name="newCustName" placeholder="Customer Name *" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white" /><input type="tel" name="newCustPhone" placeholder="WhatsApp (Optional)" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white" /></div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"><input type="text" name="newCustAddress" placeholder="Address (optional)" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white" /><input type="date" name="newCustDeadline" value="${offsetDate(15)}" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white" /></div>
               </div>
             </div>
@@ -2904,9 +2916,14 @@ function doPost(e) {
           let phone = String(fd.get('phone') || '').replace(/\D/g, '');
           if (phone.length > 10 && phone.startsWith('91')) phone = phone.slice(-10);
           const errEl = document.getElementById('customer-form-error');
-          if (!name || phone.length < 10) {
-            if (errEl) { errEl.textContent = 'Please enter customer name and a valid 10-digit WhatsApp number.'; errEl.classList.remove('hidden'); }
-            showToast('Enter valid name & 10-digit WhatsApp number', 'error');
+          if (!name) {
+            if (errEl) { errEl.textContent = 'Please enter the customer name.'; errEl.classList.remove('hidden'); }
+            showToast('Please enter the customer name', 'error');
+            return;
+          }
+          if (phone.length > 0 && phone.length < 10) {
+            if (errEl) { errEl.textContent = 'Enter a valid 10-digit WhatsApp number, or leave it blank.'; errEl.classList.remove('hidden'); }
+            showToast('Enter 10 digits or leave WhatsApp blank', 'error');
             return;
           }
           if (errEl) errEl.classList.add('hidden');
@@ -2990,8 +3007,11 @@ function doPost(e) {
           let customerObj = customerId ? state.data.customers.find((c) => c.id === customerId) : null;
           const inlineBox = document.getElementById('inline-new-customer-box');
           if (inlineBox && !inlineBox.classList.contains('hidden')) {
-            const newName = String(fd.get('newCustName') || '').trim(), newPhone = String(fd.get('newCustPhone') || '').replace(/\D/g, '');
-            if (!newName || newPhone.length < 10) { showToast('Enter new customer name & 10-digit WhatsApp', 'error'); return; }
+            const newName = String(fd.get('newCustName') || '').trim();
+            let newPhone = String(fd.get('newCustPhone') || '').replace(/\D/g, '');
+            if (newPhone.length > 10 && newPhone.startsWith('91')) newPhone = newPhone.slice(-10);
+            if (!newName) { showToast('Enter new customer name', 'error'); return; }
+            if (newPhone.length > 0 && newPhone.length < 10) { showToast('Enter 10 digits or leave WhatsApp blank', 'error'); return; }
             customerId = uid('cust');
             customerObj = { id: customerId, name: newName, phone: newPhone, address: String(fd.get('newCustAddress') || '').trim(), deadline: String(fd.get('newCustDeadline') || offsetDate(15)).trim(), notes: 'Added from Daily Cashbook', lastNotifiedMonth: '', lastNotifiedAt: '', transactions: [] };
             state.data.customers.unshift(customerObj);
