@@ -111,8 +111,26 @@
             </div>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Email (for Google Drive Backup, OTPs &amp; Notifications) *</label>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <label class="block text-xs font-semibold text-slate-700">Email (for Drive Backup, Recovery &amp; OTPs) *</label>
+              <span id="signup-email-verified-badge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 border border-amber-200">Unverified</span>
+            </div>
             <input type="email" name="primaryEmail" id="signup-primary-email" required placeholder="yourgmail@gmail.com" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
+          </div>
+          <div class="p-2.5 rounded-xl bg-white border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label class="block text-[11px] font-semibold text-slate-600">Google Apps Script URL (to email real OTP)</label>
+              <button type="button" id="btn-signup-get-script" class="text-[11px] font-semibold text-blue-600 hover:underline">Get Script</button>
+            </div>
+            <input type="url" name="signupScriptUrl" id="signup-script-url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono" />
+            <div class="flex gap-2">
+              <button type="button" id="btn-signup-send-otp" class="flex-1 min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors">Send Verification OTP to Email</button>
+            </div>
+            <div id="signup-otp-verify-row" class="hidden flex gap-2 pt-1">
+              <input type="text" id="signup-otp-input" inputmode="numeric" maxlength="6" placeholder="6-digit OTP from Gmail" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 text-center text-sm font-bold tracking-[0.25em]" />
+              <button type="button" id="btn-signup-verify-otp" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shrink-0">Verify OTP</button>
+            </div>
+            <p id="signup-otp-msg" class="hidden text-[11px] font-medium text-slate-600"></p>
           </div>
         </div>
 
@@ -140,7 +158,7 @@
         </button>
       </form>
 
-      <!-- Mode 3: Existing Account Sign In + Email OTP Verification -->
+      <!-- Mode 3: Existing Account Sign In + Real Gmail OTP Verification -->
       <form id="login-password-form" class="hidden space-y-3.5">
         <div id="signin-step-creds" class="space-y-3">
           <div>
@@ -152,29 +170,34 @@
             <input type="password" name="password" id="login-password" required placeholder="Enter password" autocomplete="current-password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Synced Email (for OTP &amp; Google Drive Recovery) *</label>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Synced Email (for Gmail OTP &amp; Drive Recovery) *</label>
             <input type="email" name="googleEmail" id="login-google-email" value="lokeshbadrecha@gmail.com" required placeholder="yourgmail@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Google Apps Script URL (for Real Email OTP &amp; Drive Sync)</label>
+            <input type="url" name="signinScriptUrl" id="login-script-url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" />
           </div>
           <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
             <input type="checkbox" name="recoverFromDrive" checked class="w-4 h-4 rounded border-slate-300 text-blue-600" />
             <span>Recover &amp; sync business data from Google Drive on sign-in</span>
           </label>
-          <button type="button" id="btn-send-otp" class="w-full min-h-[44px] py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition-colors">
-            Send OTP to Email
-          </button>
+          <div class="space-y-2">
+            <button type="button" id="btn-send-otp" class="w-full min-h-[44px] py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition-colors">
+              Send Real OTP to Gmail
+            </button>
+            <button type="button" id="btn-signin-direct" class="hidden w-full min-h-[40px] py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition-colors">
+              Sign In with Password Now (Set up Gmail OTP in Settings)
+            </button>
+          </div>
         </div>
 
         <div id="signin-step-otp" class="hidden space-y-3">
-          <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 space-y-1.5">
+          <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1.5">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-blue-900">Email OTP Sent</span>
+              <span class="text-xs font-bold text-emerald-900">Real OTP Sent to Gmail</span>
               <button type="button" id="btn-resend-otp" class="text-[11px] font-semibold text-blue-700 hover:underline">Resend OTP</button>
             </div>
-            <p class="text-xs text-slate-700">Enter the 6-digit verification code sent to <strong id="otp-target-email">lokeshbadrecha@gmail.com</strong>.</p>
-            <div class="p-2 rounded-lg bg-white border border-blue-200 text-xs flex items-center justify-between">
-              <span class="text-slate-500">Preview OTP Code:</span>
-              <strong id="otp-demo-code" class="font-mono text-sm tracking-widest text-blue-700">------</strong>
-            </div>
+            <p class="text-xs text-slate-700">Check your inbox (or Spam folder) at <strong id="otp-target-email">lokeshbadrecha@gmail.com</strong> for the 6-digit code.</p>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Enter 6-Digit Email OTP *</label>
@@ -393,7 +416,7 @@
   </div>
 
   <!-- Modal -->
-  <div id="modal-overlay" class="no-print hidden fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] z-50 flex items-center justify-center p-4">
+  <div id="modal-overlay" class="no-print hidden fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] z-[55] flex items-center justify-center p-4">
     <div id="modal-box" class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
         <h3 id="modal-title" class="text-base font-bold text-slate-900">Modal</h3>
@@ -406,7 +429,7 @@
   </div>
 
   <!-- Toast -->
-  <div id="toast" class="no-print fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300">
+  <div id="toast" class="no-print fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-[60] transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300">
     <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium max-w-sm">
       <i id="toast-icon" data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
       <span id="toast-msg">Saved</span>
@@ -418,7 +441,17 @@
       'use strict';
 
       const STORAGE_KEY = 'bhadrecha_electronics_app_v5';
+      const SESSION_UNLOCK_KEY = 'bhadrecha_session_unlocked_v5';
       const LEGACY_KEYS = ['bhadraiya_electronics_app_v4', 'bhadraiya_electronics_app_v3', 'bhadraiya_electronics_app_v2', 'bhadraiya_electronics_app_v1'];
+      function setSessionUnlocked(flag) {
+        try {
+          if (flag) sessionStorage.setItem(SESSION_UNLOCK_KEY, '1');
+          else sessionStorage.removeItem(SESSION_UNLOCK_KEY);
+        } catch (e) {}
+      }
+      function isSessionUnlocked() {
+        try { return sessionStorage.getItem(SESSION_UNLOCK_KEY) === '1'; } catch (e) { return false; }
+      }
 
       function buildAppsScriptCode(settings) {
         const email = settings.accountEmail || 'lokeshbadrecha@gmail.com';
@@ -439,8 +472,27 @@ function doGet() {
 }
 
 function doPost(e) {
-  const body = e.postData && e.postData.contents ? e.postData.contents : '{}';
-  getOrCreateFile().setContent(body);
+  const raw = e.postData && e.postData.contents ? e.postData.contents : '{}';
+  try {
+    const parsed = JSON.parse(raw);
+    if (parsed && parsed.action === 'send_otp') {
+      const toEmail = String(parsed.email || '').trim();
+      const otpCode = String(parsed.otp || '').trim();
+      const shop = String(parsed.shopName || 'Bhadrecha Electronics').trim();
+      if (!toEmail || !otpCode) {
+        return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'Missing email or OTP' }))
+          .setMimeType(ContentService.MimeType.JSON);
+      }
+      MailApp.sendEmail({
+        to: toEmail,
+        subject: shop + ' — Your Sign-In OTP: ' + otpCode,
+        body: 'Hello,\n\nYour 6-digit sign-in OTP for ' + shop + ' is: ' + otpCode + '\n\nEnter this code in the app to complete sign-in. If you did not request this, please ignore this email.'
+      });
+      return ContentService.createTextOutput(JSON.stringify({ ok: true, sent: true }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+  } catch (err) {}
+  getOrCreateFile().setContent(raw);
   return ContentService.createTextOutput(JSON.stringify({ ok: true, savedAt: new Date().toISOString() }))
     .setMimeType(ContentService.MimeType.JSON);
 }`;
@@ -611,6 +663,8 @@ function doPost(e) {
         activeWholesalerId: null,
         openCustomerTabs: [],
         signupDriveAuthorized: false,
+        signupEmailVerified: false,
+        signupPendingOtp: '',
         customerSearch: '',
         customerFilter: 'all',
         customerSort: 'urgency',
@@ -649,7 +703,7 @@ function doPost(e) {
               if (state.data.settings.driveBackupFile === 'bhadraiya_electronics_data.json') state.data.settings.driveBackupFile = defaults.settings.driveBackupFile;
               if (!Array.isArray(state.data.wholesalers)) state.data.wholesalers = buildSeedWholesalers();
               state.data.cashbook = state.data.cashbook.map((e) => Object.assign({ status: 'paid', customerId: '', customerName: '' }, e));
-              state.locked = state.data.settings.requireLogin !== false;
+              state.locked = state.data.settings.requireLogin !== false && !isSessionUnlocked();
               if (state.data.settings.hasSignedInOnce && state.data.settings.pinConfigured) {
                 state.loginMode = 'pin';
               }
@@ -1086,6 +1140,18 @@ function doPost(e) {
         if (emailPrev && emailInp) {
           emailPrev.textContent = emailInp.value.trim() || 'Enter email above';
         }
+        const evBadge = document.getElementById('signup-email-verified-badge');
+        if (evBadge) {
+          if (state.signupEmailVerified) {
+            evBadge.textContent = 'Email Verified ✓';
+            evBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200';
+          } else {
+            evBadge.textContent = 'Unverified';
+            evBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 border border-amber-200';
+          }
+        }
+        const suSc = document.getElementById('signup-script-url');
+        if (suSc && !suSc.value && state.data.settings.driveSyncUrl) suSc.value = state.data.settings.driveSyncUrl;
         if (window.lucide) window.lucide.createIcons();
       }
 
@@ -1111,6 +1177,8 @@ function doPost(e) {
           if (!uInput.value) uInput.value = username;
           const gInput = document.getElementById('login-google-email');
           if (gInput && !gInput.value) gInput.value = accEmail;
+          const scInput = document.getElementById('login-script-url');
+          if (scInput && !scInput.value && s.driveSyncUrl) scInput.value = s.driveSyncUrl;
           syncLoginTabs();
         } else {
           loginEl.classList.add('hidden');
@@ -2178,7 +2246,8 @@ function doPost(e) {
             <div><label class="block text-xs font-semibold text-slate-700 mb-1">Address / Village</label><input type="text" name="address" value="${isEdit ? escapeHtml(existing.address || '') : ''}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
             ${!isEdit ? `<div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3"><p class="text-xs font-bold text-slate-700">Opening Due Balance (Optional)</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div><label class="block text-xs text-slate-600 mb-1">Opening Due (₹)</label><input type="number" name="openingAmount" min="0" step="1" placeholder="0" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white" /></div><div><label class="block text-xs text-slate-600 mb-1">Item Purchased</label><input type="text" name="openingItem" placeholder="e.g., Ceiling Fan" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white" /></div></div></div>` : ''}
             <div><label class="block text-xs font-semibold text-slate-700 mb-1">Notes</label><input type="text" name="notes" value="${isEdit ? escapeHtml(existing.notes || '') : ''}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
-            <div class="flex justify-end gap-2 pt-2"><button type="button" id="btn-cancel-modal" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">Cancel</button><button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">${isEdit ? 'Save Changes' : 'Create Account'}</button></div>
+            <p id="customer-form-error" class="hidden text-xs font-medium text-rose-600"></p>
+            <div class="flex justify-end gap-2 pt-2"><button type="button" id="btn-cancel-modal" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">Cancel</button><button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">${isEdit ? 'Save Changes' : 'Save Customer'}</button></div>
           </form>
         `);
       }
@@ -2218,7 +2287,8 @@ function doPost(e) {
             </div>
             <div><label class="block text-xs font-semibold text-slate-700 mb-1">Market / Address</label><input type="text" name="address" value="${isEdit ? escapeHtml(existing.address || '') : ''}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
             <div><label class="block text-xs font-semibold text-slate-700 mb-1">Notes</label><input type="text" name="notes" value="${isEdit ? escapeHtml(existing.notes || '') : ''}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
-            <div class="flex justify-end gap-2 pt-2"><button type="button" id="btn-cancel-modal" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">Cancel</button><button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">${isEdit ? 'Save' : 'Add'}</button></div>
+            <p id="wholesaler-form-error" class="hidden text-xs font-medium text-rose-600"></p>
+            <div class="flex justify-end gap-2 pt-2"><button type="button" id="btn-cancel-modal" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">Cancel</button><button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">${isEdit ? 'Save Wholesaler' : 'Add Wholesaler'}</button></div>
           </form>
         `);
       }
@@ -2333,6 +2403,8 @@ function doPost(e) {
       document.addEventListener('click', (e) => {
         if (e.target.closest('#btn-go-signup') || e.target.closest('#btn-pin-switch-signup') || e.target.closest('#btn-inapp-create-account')) {
           state.signupDriveAuthorized = false;
+          state.signupEmailVerified = false;
+          state.signupPendingOtp = '';
           state.locked = true;
           state.loginMode = 'signup';
           renderShell();
@@ -2350,12 +2422,14 @@ function doPost(e) {
           return;
         }
         if (e.target.closest('#btn-go-pin') || e.target.closest('#btn-inapp-lock-pin')) {
+          setSessionUnlocked(false);
           state.locked = true;
           state.loginMode = 'pin';
           renderShell();
           return;
         }
         if (e.target.closest('#btn-inapp-signout')) {
+          setSessionUnlocked(false);
           state.data.settings.hasSignedInOnce = false;
           saveState(false);
           state.locked = true;
@@ -2368,6 +2442,64 @@ function doPost(e) {
           state.pendingOtp = '';
           state.loginMode = 'welcome';
           syncLoginTabs();
+          return;
+        }
+        if (e.target.closest('#btn-signup-get-script')) {
+          openDriveScriptModal();
+          return;
+        }
+        if (e.target.closest('#btn-signup-send-otp')) {
+          const emailVal = String((document.getElementById('signup-primary-email') || {}).value || '').trim();
+          const scUrl = String((document.getElementById('signup-script-url') || {}).value || state.data.settings.driveSyncUrl || '').trim();
+          const msgEl = document.getElementById('signup-otp-msg');
+          if (!emailVal || !emailVal.includes('@')) {
+            if (msgEl) { msgEl.textContent = 'Enter a valid email address first.'; msgEl.className = 'text-[11px] font-medium text-rose-600'; }
+            return;
+          }
+          if (!scUrl || !scUrl.startsWith('https://')) {
+            if (msgEl) { msgEl.textContent = 'Click "Get Script" above to deploy your free Google Apps Script URL for real Gmail OTPs, then paste the URL here.'; msgEl.className = 'text-[11px] font-medium text-amber-700'; }
+            return;
+          }
+          const otp = String(Math.floor(100000 + Math.random() * 900000));
+          state.signupPendingOtp = otp;
+          const btn = document.getElementById('btn-signup-send-otp');
+          if (btn) { btn.disabled = true; btn.textContent = 'Sending OTP to Gmail...'; }
+          fetch(scUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'send_otp', email: emailVal, otp, shopName: 'Account Verification' })
+          })
+            .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+            .then((d) => {
+              if (!d || d.ok === false) throw new Error('Failed');
+              const row = document.getElementById('signup-otp-verify-row');
+              if (row) row.classList.remove('hidden');
+              if (msgEl) { msgEl.textContent = `6-digit OTP emailed to ${emailVal}. Check your inbox and enter it above.`; msgEl.className = 'text-[11px] font-medium text-emerald-700'; }
+              showToast(`Verification OTP sent to ${emailVal}`);
+            })
+            .catch(() => {
+              state.signupPendingOtp = '';
+              if (msgEl) { msgEl.textContent = 'Could not reach Apps Script URL. Make sure you deployed the latest script with MailApp access.'; msgEl.className = 'text-[11px] font-medium text-rose-600'; }
+            })
+            .finally(() => {
+              if (btn) { btn.disabled = false; btn.textContent = 'Resend Verification OTP'; }
+            });
+          return;
+        }
+        if (e.target.closest('#btn-signup-verify-otp')) {
+          const entered = String((document.getElementById('signup-otp-input') || {}).value || '').trim();
+          const msgEl = document.getElementById('signup-otp-msg');
+          if (!state.signupPendingOtp || entered !== state.signupPendingOtp) {
+            if (msgEl) { msgEl.textContent = 'Incorrect 6-digit OTP. Please check your Gmail inbox and try again.'; msgEl.className = 'text-[11px] font-medium text-rose-600'; }
+            return;
+          }
+          state.signupEmailVerified = true;
+          state.signupPendingOtp = '';
+          const row = document.getElementById('signup-otp-verify-row');
+          if (row) row.classList.add('hidden');
+          if (msgEl) { msgEl.textContent = 'Email verified via real Gmail OTP!'; msgEl.className = 'text-[11px] font-semibold text-emerald-700'; }
+          syncLoginTabs();
+          showToast('Email verified successfully!');
           return;
         }
         if (e.target.closest('#btn-authorize-drive')) {
@@ -2384,7 +2516,9 @@ function doPost(e) {
           const u = String((document.getElementById('login-username') || {}).value || '').trim().toLowerCase();
           const p = String((document.getElementById('login-password') || {}).value || '').trim();
           const em = String((document.getElementById('login-google-email') || {}).value || '').trim();
+          const scUrl = String((document.getElementById('login-script-url') || {}).value || s.driveSyncUrl || '').trim();
           const errEl = document.getElementById('login-password-error');
+          const directBtn = document.getElementById('btn-signin-direct');
           const okUser = u === String(s.username || 'Lokesh Badrecha').trim().toLowerCase() || u === String(s.accountEmail || 'lokeshbadrecha@gmail.com').trim().toLowerCase();
           const okPwd = p === String(s.accountPassword || '12121212').trim();
           if (!okUser || !okPwd) {
@@ -2397,17 +2531,68 @@ function doPost(e) {
             errEl.classList.remove('hidden');
             return;
           }
+          if (!scUrl || !scUrl.startsWith('https://')) {
+            errEl.textContent = 'Connect your Google Apps Script URL above to email real OTPs to Gmail — or click "Sign In with Password Now" below to set it up inside Settings.';
+            errEl.classList.remove('hidden');
+            if (directBtn) directBtn.classList.remove('hidden');
+            return;
+          }
           errEl.classList.add('hidden');
+          if (directBtn) directBtn.classList.add('hidden');
+          s.driveSyncUrl = scUrl;
+          saveState(false);
           const otp = String(Math.floor(100000 + Math.random() * 900000));
           state.pendingOtp = otp;
           state.otpTargetEmail = em;
-          document.getElementById('otp-target-email').textContent = em;
-          document.getElementById('otp-demo-code').textContent = otp;
-          document.getElementById('signin-step-creds').classList.add('hidden');
-          document.getElementById('signin-step-otp').classList.remove('hidden');
-          const otpInp = document.getElementById('login-otp-input');
-          if (otpInp) { otpInp.value = ''; otpInp.focus(); }
-          showToast(`6-digit OTP generated for ${em}`);
+          const sendBtn = document.getElementById('btn-send-otp');
+          if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = 'Sending OTP to Gmail...'; }
+          fetch(scUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'send_otp', email: em, otp, shopName: s.shopName || 'Bhadrecha Electronics' })
+          })
+            .then((res) => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+            .then((data) => {
+              if (!data || data.ok === false) throw new Error((data && data.error) || 'Failed to send OTP');
+              document.getElementById('otp-target-email').textContent = em;
+              document.getElementById('signin-step-creds').classList.add('hidden');
+              document.getElementById('signin-step-otp').classList.remove('hidden');
+              const otpInp = document.getElementById('login-otp-input');
+              if (otpInp) { otpInp.value = ''; otpInp.focus(); }
+              showToast(`Real 6-digit OTP emailed to ${em}!`);
+            })
+            .catch(() => {
+              state.pendingOtp = '';
+              errEl.textContent = 'Could not send email via Apps Script URL. Re-deploy the latest script from Settings (with MailApp permission) or sign in with password below.';
+              errEl.classList.remove('hidden');
+              if (directBtn) directBtn.classList.remove('hidden');
+            })
+            .finally(() => {
+              if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = 'Send Real OTP to Gmail'; }
+            });
+          return;
+        }
+        if (e.target.closest('#btn-signin-direct')) {
+          const s = state.data.settings;
+          const u = String((document.getElementById('login-username') || {}).value || '').trim().toLowerCase();
+          const p = String((document.getElementById('login-password') || {}).value || '').trim();
+          const em = String((document.getElementById('login-google-email') || {}).value || '').trim();
+          const errEl = document.getElementById('login-password-error');
+          const okUser = u === String(s.username || 'Lokesh Badrecha').trim().toLowerCase() || u === String(s.accountEmail || 'lokeshbadrecha@gmail.com').trim().toLowerCase();
+          if (okUser && p === String(s.accountPassword || '12121212').trim()) {
+            errEl.classList.add('hidden');
+            if (em && em.includes('@')) { s.accountEmail = em; s.recoveryEmail = em; }
+            s.hasSignedInOnce = true;
+            saveState(false);
+            setSessionUnlocked(true);
+            state.locked = false;
+            document.getElementById('login-password').value = '';
+            render();
+            showToast(`Signed in! Set up your Apps Script URL in Settings for Gmail OTPs.`);
+          } else {
+            errEl.textContent = 'Invalid username or password.';
+            errEl.classList.remove('hidden');
+          }
           return;
         }
         if (e.target.closest('#btn-edit-signin-creds')) {
@@ -2503,7 +2688,7 @@ function doPost(e) {
         if (e.target.closest('#btn-add-wholesaler') || e.target.closest('#btn-empty-add-wh')) { openWholesalerModal(); return; }
         if (e.target.closest('#btn-quick-cash')) { openCashModal('in'); return; }
         if (e.target.closest('#btn-sync-quick')) { navigate('settings'); return; }
-        if (e.target.closest('#btn-lock-app') || e.target.closest('#btn-lock-app-mobile')) { state.locked = true; state.loginMode = state.data.settings.pinConfigured ? 'pin' : 'password'; renderShell(); return; }
+        if (e.target.closest('#btn-lock-app') || e.target.closest('#btn-lock-app-mobile')) { setSessionUnlocked(false); state.locked = true; state.loginMode = state.data.settings.pinConfigured ? 'pin' : 'password'; renderShell(); return; }
         if (e.target.closest('#btn-push-drive')) { runCloudSync('push'); return; }
         if (e.target.closest('#btn-pull-drive')) { runCloudSync('pull'); return; }
         if (e.target.closest('#modal-close') || e.target.closest('#btn-cancel-modal') || e.target.id === 'modal-overlay') { closeModal(); return; }
@@ -2534,6 +2719,10 @@ function doPost(e) {
           const prev = document.getElementById('signup-drive-email-preview');
           if (prev) prev.textContent = e.target.value.trim() || 'Enter email above';
           state.signupDriveAuthorized = false;
+          state.signupEmailVerified = false;
+          state.signupPendingOtp = '';
+          const row = document.getElementById('signup-otp-verify-row');
+          if (row) row.classList.add('hidden');
           syncLoginTabs();
           return;
         }
@@ -2565,6 +2754,8 @@ function doPost(e) {
       });
 
       document.addEventListener('submit', (e) => {
+        e.preventDefault();
+        try {
         if (e.target.id === 'login-password-form') {
           e.preventDefault();
           const fd = new FormData(e.target), s = state.data.settings;
@@ -2598,6 +2789,7 @@ function doPost(e) {
           } else {
             s.hasSignedInOnce = true;
             saveState(false);
+            setSessionUnlocked(true);
             state.locked = false;
             render();
             if (recoverFromDrive && s.driveSyncUrl) {
@@ -2626,6 +2818,12 @@ function doPost(e) {
             errEl.classList.remove('hidden');
             return;
           }
+          const signupScriptUrl = String(fd.get('signupScriptUrl') || '').trim();
+          if (signupScriptUrl && signupScriptUrl.startsWith('https://') && !state.signupEmailVerified) {
+            errEl.textContent = 'Please verify your email with the 6-digit Gmail OTP before creating the account.';
+            errEl.classList.remove('hidden');
+            return;
+          }
           if (!state.signupDriveAuthorized) {
             errEl.textContent = 'Please click "Authorize Google Drive Backup" for your Gmail first.';
             errEl.classList.remove('hidden');
@@ -2650,6 +2848,7 @@ function doPost(e) {
           s.recoveryEmail = recoveryEmail;
           s.accountEmail = driveEmail;
           s.driveAuthorized = true;
+          if (signupScriptUrl && signupScriptUrl.startsWith('https://')) s.driveSyncUrl = signupScriptUrl;
           s.driveBackupFile = `${slug}_data.json`;
           s.upiId = `${upiSlug}@upi`;
           s.upiPayeeName = shopName;
@@ -2675,6 +2874,7 @@ function doPost(e) {
           document.getElementById('setup-pin-1').value = '';
           document.getElementById('setup-pin-2').value = '';
           state.loginMode = 'pin';
+          setSessionUnlocked(true);
           state.locked = false;
           render();
           showToast('4-Digit Quick PIN saved! Future opens will unlock with your PIN.');
@@ -2686,7 +2886,7 @@ function doPost(e) {
           if (pin === String(state.data.settings.accountPin || '1234').trim()) {
             state.data.settings.hasSignedInOnce = true;
             saveState(false);
-            state.locked = false; errEl.classList.add('hidden'); document.getElementById('login-pin-input').value = ''; render(); showToast(`Unlocked — ${state.data.settings.username}`);
+            setSessionUnlocked(true); state.locked = false; errEl.classList.add('hidden'); document.getElementById('login-pin-input').value = ''; render(); showToast(`Unlocked — ${state.data.settings.username}`);
           } else { errEl.textContent = 'Incorrect 4-digit PIN.'; errEl.classList.remove('hidden'); }
           return;
         }
@@ -2700,9 +2900,16 @@ function doPost(e) {
           return;
         }
         if (e.target.id === 'customer-form') {
-          e.preventDefault();
-          const fd = new FormData(e.target), id = String(fd.get('id') || '').trim(), name = String(fd.get('name') || '').trim(), phone = String(fd.get('phone') || '').replace(/\D/g, '');
-          if (!name || phone.length < 10) { showToast('Enter valid name & 10-digit WhatsApp number', 'error'); return; }
+          const fd = new FormData(e.target), id = String(fd.get('id') || '').trim(), name = String(fd.get('name') || '').trim();
+          let phone = String(fd.get('phone') || '').replace(/\D/g, '');
+          if (phone.length > 10 && phone.startsWith('91')) phone = phone.slice(-10);
+          const errEl = document.getElementById('customer-form-error');
+          if (!name || phone.length < 10) {
+            if (errEl) { errEl.textContent = 'Please enter customer name and a valid 10-digit WhatsApp number.'; errEl.classList.remove('hidden'); }
+            showToast('Enter valid name & 10-digit WhatsApp number', 'error');
+            return;
+          }
+          if (errEl) errEl.classList.add('hidden');
           if (id) {
             const ex = state.data.customers.find((c) => c.id === id);
             if (ex) { ex.name = name; ex.phone = phone; ex.deadline = String(fd.get('deadline') || '').trim(); ex.address = String(fd.get('address') || '').trim(); ex.notes = String(fd.get('notes') || '').trim(); }
@@ -2735,9 +2942,14 @@ function doPost(e) {
           return;
         }
         if (e.target.id === 'wholesaler-form') {
-          e.preventDefault();
           const fd = new FormData(e.target), id = String(fd.get('id') || '').trim(), name = String(fd.get('name') || '').trim();
-          if (!name) { showToast('Enter wholesaler name', 'error'); return; }
+          const errEl = document.getElementById('wholesaler-form-error');
+          if (!name) {
+            if (errEl) { errEl.textContent = 'Please enter wholesaler name.'; errEl.classList.remove('hidden'); }
+            showToast('Enter wholesaler name', 'error');
+            return;
+          }
+          if (errEl) errEl.classList.add('hidden');
           if (id) {
             const w = state.data.wholesalers.find((x) => x.id === id);
             if (w) { w.name = name; w.phone = String(fd.get('phone') || '').replace(/\D/g, ''); w.address = String(fd.get('address') || '').trim(); w.deadline = String(fd.get('deadline') || '').trim(); w.notes = String(fd.get('notes') || '').trim(); }
@@ -2829,6 +3041,9 @@ function doPost(e) {
           s.waWebhookUrl = String(fd.get('waWebhookUrl') || '').trim();
           s.template = String(fd.get('template') || '').trim();
           saveState(); render(); showToast('WhatsApp & UPI settings saved');
+        }
+        } catch (err) {
+          showToast('Something went wrong while saving. Please try again.', 'error');
         }
       });
 
