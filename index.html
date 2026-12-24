@@ -529,9 +529,9 @@
             username: 'Lokesh Badrecha',
             accountEmail: 'lokeshbadrecha@gmail.com',
             recoveryEmail: 'lokeshbadrecha@gmail.com',
-            accountPassword: '12121212',
-            accountPin: '1234',
-            pinConfigured: true,
+            accountPassword: '',
+            accountPin: '',
+            pinConfigured: false,
             hasSignedInOnce: false,
             driveAuthorized: true,
             requireLogin: true,
@@ -632,6 +632,14 @@
         chartInstance: null
       };
 
+      // Clears the preset password and PIN that nobody chose.
+      function dropPresetCredentials(s) {
+        const preset = String(s.accountPin) === '1234' && String(s.accountPassword) === '12121212' && !s.googleCredentialsConfigured;
+        if (preset || !s.accountPin) {
+          s.accountPin = ''; s.accountPassword = ''; s.pinConfigured = false; s.hasSignedInOnce = false;
+        }
+      }
+
       function loadState() {
         const defaults = buildSeedData();
         try {
@@ -654,7 +662,8 @@
               if (!state.data.settings.googleClientId) state.data.settings.googleClientId = defaults.settings.googleClientId;
               if (!Array.isArray(state.data.wholesalers)) state.data.wholesalers = buildSeedWholesalers();
               state.data.cashbook = state.data.cashbook.map((e) => Object.assign({ status: 'paid', customerId: '', customerName: '' }, e));
-              state.locked = state.data.settings.requireLogin !== false && !isSessionUnlocked();
+              dropPresetCredentials(state.data.settings);
+              state.locked = !state.data.settings.pinConfigured || (state.data.settings.requireLogin !== false && !isSessionUnlocked());
               if (state.data.settings.hasSignedInOnce && state.data.settings.pinConfigured) {
                 state.loginMode = 'pin';
               }
@@ -1026,6 +1035,7 @@
             state.data.settings.googleDriveFileId = preservedFileId;
             state.data.settings.driveAuthorized = true;
             state.data.settings.lastSyncedAt = new Date().toLocaleString('en-IN');
+            dropPresetCredentials(state.data.settings);
             saveState(false);
             render();
             if (!silent) showToast('Restored latest data from your Google Drive!');
@@ -1109,7 +1119,6 @@
                 }
               } catch (e) {}
               s.driveAuthorized = true;
-              s.hasSignedInOnce = true;
               saveState(false);
               // Check if a backup file already exists in this user's Drive
               let restoredBackup = false;
@@ -1123,9 +1132,10 @@
 
               const activeSettings = state.data.settings;
               activeSettings.driveAuthorized = true;
-              activeSettings.hasSignedInOnce = true;
 
-              if (restoredBackup && activeSettings.googleCredentialsConfigured) {
+              if (restoredBackup && activeSettings.pinConfigured) {
+                activeSettings.hasSignedInOnce = true;
+                saveState(false);
                 showToast(`Welcome back! Restored latest Drive backup for ${activeSettings.accountEmail}`);
                 setSessionUnlocked(true);
                 state.locked = false;
@@ -1280,6 +1290,10 @@
 
       // ---------- Shell & Login ----------
       function syncLoginTabs() {
+        if (!state.data.settings.pinConfigured) {
+          if (state.googleAccessToken && state.loginMode !== 'setup_pin') state.loginMode = 'google_setup_credentials';
+          else if (state.loginMode === 'pin') state.loginMode = 'welcome';
+        }
         const mode = state.loginMode;
         const backBtn = document.getElementById('btn-auth-back');
         if (backBtn) backBtn.classList.toggle('hidden', mode === 'welcome' || mode === 'setup_pin' || mode === 'pin' || mode === 'google_setup_credentials');
@@ -2830,7 +2844,7 @@
         if (e.target.id === 'login-pin-form') {
           e.preventDefault();
           const fd = new FormData(e.target), pin = String(fd.get('pin') || '').trim(), errEl = document.getElementById('login-pin-error');
-          if (pin === String(state.data.settings.accountPin || '1234').trim()) {
+          if (pin === String(state.data.settings.accountPin).trim()) {
             state.data.settings.hasSignedInOnce = true;
             saveState(false);
             setSessionUnlocked(true); state.locked = false; errEl.classList.add('hidden'); document.getElementById('login-pin-input').value = ''; render(); showToast(`Unlocked — ${state.data.settings.username}`);
