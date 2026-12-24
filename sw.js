@@ -1,5 +1,5 @@
-const CACHE = 'bhadracha-services-v1';
-const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE = 'bhadrecha-services-v3';
+const SHELL = ['./', './index.html', './privacy.html', './terms.html', './config.js', './manifest.webmanifest', './favicon.ico', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(

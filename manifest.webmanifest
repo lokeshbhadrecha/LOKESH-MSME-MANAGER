@@ -1,14 +1,14 @@
 {
   "id": "/LOKESH-MSME-MANAGER/",
-  "name": "Bhadracha Services",
-  "short_name": "Bhadracha",
-  "description": "Dues, wholesalers, cashbook and business services ledger",
+  "name": "Bhadrecha Services",
+  "short_name": "Bhadrecha",
+  "description": "Business ledger, customer dues, wholesalers, cashbook and payment tracking synced with Google Drive",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#ffffff",
-  "theme_color": "#0284c7",
+  "background_color": "#0a43dc",
+  "theme_color": "#0b4fe8",
   "prefer_related_applications": false,
   "icons": [
     {
