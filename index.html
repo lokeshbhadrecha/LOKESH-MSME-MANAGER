@@ -33,7 +33,7 @@
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 antialiased overflow-x-hidden selection:bg-blue-100 selection:text-blue-900">
-  <!-- First-Launch Welcome, Google Sign-In, Username/Password & 4-Digit PIN Screen -->
+  <!-- First-Launch Welcome, Create Account, Sign In with OTP & 4-Digit PIN Screen -->
   <div id="login-screen" class="no-print fixed inset-0 z-50 bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md max-h-[92dvh] overflow-y-auto p-5 sm:p-7 space-y-4 my-auto">
       <div class="flex items-center justify-between gap-3">
@@ -171,7 +171,7 @@
       <!-- Mode 4: Returning Quick 4-Digit PIN Unlock -->
       <form id="login-pin-form" class="hidden space-y-3.5">
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1.5 text-center">Enter 4-Digit PIN for <strong id="pin-user-label">Shop Owner</strong></label>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5 text-center">Enter 4-Digit PIN for <strong id="pin-user-label">Lokesh Badrecha</strong></label>
           <input type="password" name="pin" id="login-pin-input" inputmode="numeric" maxlength="4" required placeholder="• • • •" class="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-center text-xl font-bold tracking-[0.55em] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" />
         </div>
         <div class="grid grid-cols-3 gap-2">
@@ -359,9 +359,8 @@
             <button type="button" data-nav="settings" class="lg:hidden p-2 rounded-lg border border-slate-200 bg-white text-slate-600" aria-label="Cloud Sync &amp; Settings">
               <i data-lucide="cloud" class="w-4 h-4 text-blue-600"></i>
             </button>
-            <button type="button" id="btn-lang-toggle-header" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-bold text-slate-700 shrink-0" title="Switch Language / भाषा बदलें">हिन्दी</button>
-            <button type="button" id="btn-signout-mobile" class="lg:hidden p-2 rounded-lg border border-rose-200 bg-rose-50 text-rose-600" aria-label="Sign Out">
-              <i data-lucide="log-out" class="w-4 h-4"></i>
+            <button type="button" id="btn-lock-app-mobile" class="lg:hidden p-2 rounded-lg border border-slate-200 bg-white text-slate-600" aria-label="Lock App">
+              <i data-lucide="lock" class="w-4 h-4"></i>
             </button>
             <button type="button" id="btn-sync-quick" class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium transition-colors" title="Google Drive Sync">
               <span id="header-sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
@@ -445,6 +444,7 @@
       const LEGACY_KEYS = ['bhadraiya_electronics_app_v4', 'bhadraiya_electronics_app_v3', 'bhadraiya_electronics_app_v2', 'bhadraiya_electronics_app_v1'];
       function setSessionUnlocked(flag) {
         try {
+          if (flag) localStorage.removeItem('bh_signed_out');
           if (flag) sessionStorage.setItem(SESSION_UNLOCK_KEY, '1');
           else sessionStorage.removeItem(SESSION_UNLOCK_KEY);
         } catch (e) {}
@@ -618,6 +618,16 @@
         chartInstance: null
       };
 
+      const hasAccount = (s) => Boolean(s.pinConfigured && s.accountPin && s.accountPassword);
+      // Removes the old preset password and PIN that nobody chose.
+      function dropPreset(s) {
+        if ((String(s.accountPin) === '1234' && String(s.accountPassword) === '12121212' && !s.googleCredentialsConfigured) || !s.accountPin) {
+          s.accountPin = ''; s.accountPassword = ''; s.pinConfigured = false; s.hasSignedInOnce = false;
+        }
+      }
+      const signedOut = () => { try { return localStorage.getItem('bh_signed_out') === '1'; } catch (e) { return false; } };
+      let pinTries = 0, pinBlockedUntil = 0;
+
       function loadState() {
         const defaults = buildSeedData();
         try {
@@ -641,7 +651,8 @@
               if (!Array.isArray(state.data.wholesalers)) state.data.wholesalers = [];
               if (!state.data.settings.language) state.data.settings.language = 'en';
               state.data.cashbook = state.data.cashbook.map((e) => Object.assign({ status: 'paid', customerId: '', customerName: '' }, e));
-              state.locked = state.data.settings.requireLogin !== false && !isSessionUnlocked();
+              dropPreset(state.data.settings);
+              state.locked = !hasAccount(state.data.settings) || signedOut() || (state.data.settings.requireLogin !== false && !isSessionUnlocked());
               if (state.data.settings.hasSignedInOnce && state.data.settings.pinConfigured) {
                 state.loginMode = 'pin';
               }
@@ -655,33 +666,14 @@
         state.locked = true;
       }
 
-      let syncDebounceTimer = null;
-      function scheduleAutoDriveSync() {
-        if (syncDebounceTimer) clearTimeout(syncDebounceTimer);
-        syncDebounceTimer = setTimeout(() => {
-          syncDebounceTimer = null;
-          if (state.googleAccessToken && state.data && state.data.settings && state.data.settings.autoDriveSync !== false) {
-            runCloudSync('push', true);
-          }
-        }, 1500);
-      }
-
-      function handleDriveAuthExpired(silent = false) {
-        state.googleAccessToken = '';
-        const dot = document.getElementById('header-sync-dot');
-        const lbl = document.getElementById('header-sync-label');
-        if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-        if (lbl) lbl.textContent = 'Reconnect Google';
-        if (!silent) showToast('Google session expired. Tap "Connect Google" to resume auto-sync.', 'error');
-      }
-
       function saveState(autoPush = true) {
+        if (autoPush) state.data.savedAt = Date.now();
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
         } catch (e) {}
         const s = state.data.settings;
         if (autoPush && s && s.autoDriveSync !== false && state.googleAccessToken) {
-          scheduleAutoDriveSync();
+          runCloudSync('push', true);
         }
       }
 
@@ -946,10 +938,9 @@
         try {
           const safeName = String(fileName || 'bhadrecha_electronics_data.json').replace(/'/g, "\'");
           const q = encodeURIComponent(`name='${safeName}' and trashed=false`);
-          const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)&pageSize=5`, {
+          const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=modifiedTime desc&fields=files(id,name,modifiedTime)&pageSize=5`, {
             headers: { Authorization: `Bearer ${token}` }
           });
-          if (res.status === 401) { handleDriveAuthExpired(true); throw new Error('Session expired'); }
           if (!res.ok) throw new Error('Drive search failed');
           const data = await res.json();
           return Array.isArray(data.files) && data.files.length > 0 ? data.files[0] : null;
@@ -987,10 +978,7 @@
                 },
                 body: jsonStr
               });
-              if (res.status === 401) {
-                handleDriveAuthExpired(silent);
-                return false;
-              } else if (res.status === 404) {
+              if (res.status === 404) {
                 fileId = '';
                 s.googleDriveFileId = '';
               } else if (!res.ok) {
@@ -1019,7 +1007,6 @@
                 },
                 body: multipart
               });
-              if (res.status === 401) { handleDriveAuthExpired(silent); return false; }
               if (!res.ok) throw new Error('Drive create failed');
               const created = await res.json();
               s.googleDriveFileId = created.id || '';
@@ -1036,13 +1023,14 @@
             const res = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`, {
               headers: { Authorization: `Bearer ${token}` }
             });
-            if (res.status === 401) { handleDriveAuthExpired(silent); return false; }
             if (!res.ok) throw new Error('Drive download failed');
             const parsed = await res.json();
             const incoming = parsed.payload || parsed;
             if (!Array.isArray(incoming.customers) || !Array.isArray(incoming.cashbook)) {
               throw new Error('Invalid backup format');
             }
+            if (silent && (state.data.savedAt || 0) > (incoming.savedAt || 0)) return await syncViaGoogleDriveApi('push', true);
+            try { localStorage.setItem('bh_before_restore', JSON.stringify(state.data)); } catch (e) {}
             const preservedClientId = s.googleClientId;
             const preservedFileId = fileId;
             state.data = incoming;
@@ -1178,6 +1166,10 @@
                   if (span) span.textContent = 'Verifying account...';
                 }
 
+                const owner = hasAccount(state.data.settings) ? String(state.data.settings.accountEmail || '').toLowerCase() : '';
+                const resetting = state.loginMode === 'recovery';
+                let googleEmail = '';
+
                 // 1. Fetch verified Google profile email/name (with timeout so nothing ever hangs)
                 try {
                   const profileRes = await fetchWithTimeout('https://www.googleapis.com/oauth2/v3/userinfo', {
@@ -1185,6 +1177,8 @@
                   }, 4500);
                   if (profileRes.ok) {
                     const profile = await profileRes.json();
+                    googleEmail = String(profile.email || '').toLowerCase();
+                    if (owner && googleEmail !== owner) profile.email = profile.name = '';
                     if (profile.email) {
                       state.data.settings.accountEmail = profile.email;
                       state.data.settings.recoveryEmail = profile.email;
@@ -1195,41 +1189,45 @@
                   }
                 } catch (e) {}
 
+                if (owner && googleEmail !== owner) {
+                  state.googleAccessToken = '';
+                  resetBtn();
+                  showGoogleAuthError('Use the Google account this shop was set up with: ' + owner);
+                  return;
+                }
+
                 // 2. Check if a previous Drive backup already exists for this Google ID
-                let restoredBackup = false;
+                let lookupFailed = false;
                 try {
                   const existing = await findGoogleDriveBackupFile(state.googleAccessToken, state.data.settings.driveBackupFile);
                   if (existing && existing.id) {
                     state.data.settings.googleDriveFileId = existing.id;
-                    restoredBackup = await syncViaGoogleDriveApi('pull', true);
+                    lookupFailed = !(await syncViaGoogleDriveApi('pull', true));
                   }
-                } catch (e) {}
+                } catch (e) { lookupFailed = true; }
 
                 const activeSettings = state.data.settings;
                 activeSettings.driveAuthorized = true;
                 resetBtn();
 
-                // 3. Only skip credential setup if a restored Drive backup ALREADY has saved credentials
-                if (restoredBackup && activeSettings.googleCredentialsConfigured === true && activeSettings.username && activeSettings.accountPassword && activeSettings.pinConfigured) {
-                  activeSettings.hasSignedInOnce = true;
-                  saveState(false);
-                  setSessionUnlocked(true);
-                  state.locked = false;
-                  document.getElementById('login-screen').classList.add('hidden');
-                  render();
-                  showToast(`Welcome back! Restored Drive backup for ${activeSettings.accountEmail}`);
-                } else {
-                  // Force first-time Username, Password & 4-Digit Quick PIN setup!
-                  state.locked = true;
-                  state.loginMode = 'google_setup_credentials';
-                  document.getElementById('login-screen').classList.remove('hidden');
-                  syncLoginTabs();
-                  showToast(`Google connected (${activeSettings.accountEmail})! Now set your Username, Password & PIN.`);
+                dropPreset(activeSettings);
+                dropPreset(activeSettings);
+                const exists = hasAccount(activeSettings);
+                if (!exists && lookupFailed) {
+                  state.googleAccessToken = '';
+                  showGoogleAuthError('Could not check your Google Drive for an existing account. Please try again.');
+                  return;
                 }
+                state.locked = true;
+                state.loginMode = exists && !resetting ? 'pin' : 'google_setup_credentials';
+                if (exists) activeSettings.hasSignedInOnce = true;
+                saveState(false);
+                renderShell();
+                showToast(state.loginMode === 'pin' ? 'Account found. Enter your PIN or password.' : 'Now set your username, password and PIN.');
               } catch (cbErr) {
                 resetBtn();
                 // Even if Drive check hit a snag, STILL route to credential setup since Google auth succeeded!
-                if (state.googleAccessToken) {
+                if (state.googleAccessToken && !hasAccount(state.data.settings)) {
                   state.locked = true;
                   state.loginMode = 'google_setup_credentials';
                   document.getElementById('login-screen').classList.remove('hidden');
@@ -1440,8 +1438,6 @@
         });
         const authLangBtn = document.getElementById('btn-lang-toggle-auth');
         if (authLangBtn) authLangBtn.textContent = dict.toggle_btn;
-        const hdrLangBtn = document.getElementById('btn-lang-toggle-header');
-        if (hdrLangBtn) hdrLangBtn.textContent = dict.toggle_btn;
       }
 
       function setLanguage(lang) {
@@ -1460,6 +1456,7 @@
 
       // ---------- Shell & Login ----------
       function syncLoginTabs() {
+        if (state.loginMode === 'pin' && !hasAccount(state.data.settings)) state.loginMode = 'welcome';
         const mode = state.loginMode;
         const backBtn = document.getElementById('btn-auth-back');
         if (backBtn) backBtn.classList.toggle('hidden', mode === 'welcome' || mode === 'setup_pin' || mode === 'pin' || mode === 'google_setup_credentials');
@@ -2400,14 +2397,15 @@
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Username</label><input type="text" name="username" value="${escapeHtml(s.username || '')}" placeholder="Your username" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
-                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Backup Google Drive Email</label><input type="email" name="accountEmail" value="${escapeHtml(s.accountEmail || '')}" placeholder="yourgmail@gmail.com" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Username</label><input type="text" name="username" value="${escapeHtml(s.username || 'Lokesh Badrecha')}" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Backup Google Drive Email</label><input type="email" name="accountEmail" value="${escapeHtml(s.accountEmail || 'lokeshbadrecha@gmail.com')}" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Recovery Email</label><input type="email" name="recoveryEmail" value="${escapeHtml(s.recoveryEmail || s.accountEmail || '')}" placeholder="yourgmail@gmail.com" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
-                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Login Password</label><input type="text" name="accountPassword" value="${escapeHtml(s.accountPassword || '')}" placeholder="Create password" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
-                <div><label class="block text-xs font-semibold text-slate-700 mb-1">4-Digit Quick PIN</label><input type="text" name="accountPin" value="${escapeHtml(s.accountPin || '')}" placeholder="4 digits" required maxlength="4" pattern="[0-9]{4}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Recovery Email</label><input type="email" name="recoveryEmail" value="${escapeHtml(s.recoveryEmail || s.accountEmail || 'lokeshbadrecha@gmail.com')}" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Login Password</label><input type="password" name="accountPassword" value="${escapeHtml(s.accountPassword)}" minlength="4" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1">4-Digit Quick PIN</label><input type="password" inputmode="numeric" name="accountPin" value="${escapeHtml(s.accountPin)}" required maxlength="4" pattern="[0-9]{4}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Current password (needed to change username, password or PIN)</label><input type="password" name="currentPassword" autocomplete="current-password" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2760,11 +2758,10 @@
           renderShell();
           return;
         }
-        if (e.target.closest('#btn-inapp-signout') || e.target.closest('#btn-inapp-signout-sidebar') || e.target.closest('#btn-pin-signout') || e.target.closest('#btn-signout-mobile')) {
+        if (e.target.closest('#btn-inapp-signout') || e.target.closest('#btn-inapp-signout-sidebar') || e.target.closest('#btn-pin-signout')) {
           setSessionUnlocked(false);
           state.googleAccessToken = '';
-          state.data.settings.hasSignedInOnce = false;
-          saveState(false);
+          try { localStorage.setItem('bh_signed_out', '1'); } catch (e) {}
           const uInp = document.getElementById('login-username'); if (uInp) uInp.value = '';
           const pInp = document.getElementById('login-password'); if (pInp) pInp.value = '';
           const pinInp = document.getElementById('login-pin-input'); if (pinInp) pinInp.value = '';
@@ -2774,7 +2771,7 @@
           state.locked = true;
           state.loginMode = 'welcome';
           renderShell();
-          showToast('Signed out cleanly');
+          showToast('Signed out');
           return;
         }
         if (e.target.closest('#btn-go-recovery')) {
@@ -2876,9 +2873,10 @@
         if (e.target.closest('#btn-add-wholesaler') || e.target.closest('#btn-empty-add-wh')) { openWholesalerModal(); return; }
         if (e.target.closest('#btn-quick-cash')) { openCashModal('in'); return; }
         if (e.target.closest('#btn-sync-quick')) { navigate('settings'); return; }
+        if (e.target.closest('#btn-lock-app') || e.target.closest('#btn-lock-app-mobile')) { setSessionUnlocked(false); state.locked = true; state.loginMode = state.data.settings.pinConfigured ? 'pin' : 'password'; renderShell(); return; }
         const langBtn = e.target.closest('[data-set-lang]');
         if (langBtn) { setLanguage(langBtn.dataset.setLang); return; }
-        if (e.target.closest('#btn-lang-toggle-auth') || e.target.closest('#btn-lang-toggle-header')) { setLanguage(state.data.settings.language === 'hi' ? 'en' : 'hi'); return; }
+        if (e.target.closest('#btn-lang-toggle-auth')) { setLanguage(state.data.settings.language === 'hi' ? 'en' : 'hi'); return; }
         if (e.target.closest('#btn-google-signin') || e.target.closest('#btn-settings-google-connect')) { startGoogleSignIn(); return; }
         if (e.target.closest('#btn-google-setup-modal')) { openGoogleSetupModal(); return; }
         if (e.target.closest('#btn-copy-origin')) { const txt = getSuggestedOrigin(); if (navigator.clipboard) { navigator.clipboard.writeText(txt).then(() => showToast('Origin URL copied!')).catch(() => showToast('Copy: ' + txt)); } else { showToast('Copy: ' + txt); } return; }
@@ -2908,6 +2906,13 @@
       });
 
       document.addEventListener('input', (e) => {
+        if (e.target.type === 'tel') {
+          let v = e.target.value.replace(/\D/g, '');
+          if (v.length === 12 && v.startsWith('91')) v = v.slice(2);
+          e.target.value = v.slice(0, 10);
+          e.target.setAttribute('inputmode', 'numeric');
+          return;
+        }
 
         if (e.target.id === 'cust-search-input') { state.customerSearch = e.target.value; const p = e.target.selectionStart; render(); const el = document.getElementById('cust-search-input'); if (el) { el.focus(); el.setSelectionRange(p, p); } }
         else if (e.target.id === 'wh-search-input') { state.wholesalerSearch = e.target.value; const p = e.target.selectionStart; render(); const el = document.getElementById('wh-search-input'); if (el) { el.focus(); el.setSelectionRange(p, p); } }
@@ -2939,7 +2944,7 @@
       document.addEventListener('submit', (e) => {
         e.preventDefault();
         try {
-        if (e.target.id === 'login-password-form') {
+        if (e.target.getAttribute('id') === 'login-password-form') {
           e.preventDefault();
           const fd = new FormData(e.target), s = state.data.settings;
           const errEl = document.getElementById('login-password-error');
@@ -2950,7 +2955,7 @@
           const expectedPwd = String(s.accountPassword || '').trim();
           const okUser = u && (u === expectedUser || (expectedEmail && u === expectedEmail));
           const okPwd = p && p === expectedPwd;
-          if (!s.googleCredentialsConfigured && !s.hasSignedInOnce) {
+          if (!s.accountPassword) {
             errEl.textContent = 'No custom username & password set up yet. Tap ← Back and click "Continue with Google" first to create yours.';
             errEl.classList.remove('hidden');
             return;
@@ -2977,7 +2982,7 @@
           }
           return;
         }
-        if (e.target.id === 'login-signup-form') {
+        if (e.target.getAttribute('id') === 'login-signup-form') {
           e.preventDefault();
           const fd = new FormData(e.target), errEl = document.getElementById('login-signup-error');
           const shopName = String(fd.get('shopName') || '').trim();
@@ -3016,7 +3021,7 @@
           showToast('Account created! Set your 4-digit Quick PIN.');
           return;
         }
-                if (e.target.id === 'setup-pin-form') {
+                if (e.target.getAttribute('id') === 'setup-pin-form') {
           e.preventDefault();
           const fd = new FormData(e.target), errEl = document.getElementById('setup-pin-error');
           const p1 = String(fd.get('newPin') || '').trim(), p2 = String(fd.get('confirmPin') || '').trim();
@@ -3026,6 +3031,7 @@
           state.data.settings.accountPin = p1;
           state.data.settings.pinConfigured = true;
           state.data.settings.hasSignedInOnce = true;
+          state.data.settings.googleCredentialsConfigured = true;
           saveState(false);
           document.getElementById('setup-pin-1').value = '';
           document.getElementById('setup-pin-2').value = '';
@@ -3036,17 +3042,19 @@
           showToast('4-Digit Quick PIN saved! Future opens will unlock with your PIN.');
           return;
         }
-        if (e.target.id === 'login-pin-form') {
+        if (e.target.getAttribute('id') === 'login-pin-form') {
           e.preventDefault();
           const fd = new FormData(e.target), pin = String(fd.get('pin') || '').trim(), errEl = document.getElementById('login-pin-error');
-          if (pin === String(state.data.settings.accountPin || '1234').trim()) {
+          if (Date.now() < pinBlockedUntil) { errEl.textContent = 'Too many wrong tries. Wait 30 seconds.'; errEl.classList.remove('hidden'); return; }
+          if (pin && pin === String(state.data.settings.accountPin).trim()) {
+            pinTries = 0;
             state.data.settings.hasSignedInOnce = true;
             saveState(false);
             setSessionUnlocked(true); state.locked = false; errEl.classList.add('hidden'); document.getElementById('login-pin-input').value = ''; render(); showToast(`Unlocked — ${state.data.settings.username}`);
-          } else { errEl.textContent = 'Incorrect 4-digit PIN.'; errEl.classList.remove('hidden'); }
+          } else { if (++pinTries >= 5) { pinTries = 0; pinBlockedUntil = Date.now() + 30000; } errEl.textContent = 'Incorrect 4-digit PIN.'; errEl.classList.remove('hidden'); }
           return;
         }
-        if (e.target.id === 'verify-sender-form') {
+        if (e.target.getAttribute('id') === 'verify-sender-form') {
           e.preventDefault();
           const num = String(new FormData(e.target).get('senderWhatsApp') || '').replace(/\D/g, '');
           if (num.length < 10) { showToast('Enter a valid 10-digit WhatsApp number', 'error'); return; }
@@ -3055,7 +3063,7 @@
           saveState(); closeModal(); render(); showToast(`WhatsApp number +${state.data.settings.countryCode} ${num} verified!`);
           return;
         }
-        if (e.target.id === 'customer-form') {
+        if (e.target.getAttribute('id') === 'customer-form') {
           const fd = new FormData(e.target), id = String(fd.get('id') || '').trim(), name = String(fd.get('name') || '').trim();
           let phone = String(fd.get('phone') || '').replace(/\D/g, '');
           if (phone.length > 10 && phone.startsWith('91')) phone = phone.slice(-10);
@@ -3083,7 +3091,7 @@
           }
           return;
         }
-        if (e.target.id === 'txn-form') {
+        if (e.target.getAttribute('id') === 'txn-form') {
           e.preventDefault();
           const fd = new FormData(e.target), custId = String(fd.get('custId') || ''), txnId = String(fd.get('txnId') || '').trim(), type = String(fd.get('type') || 'credit');
           const amount = Number(fd.get('amount')) || 0, date = String(fd.get('date') || todayISO()), item = String(fd.get('item') || '').trim() || (type === 'credit' ? 'Bill' : 'Payment'), mode = String(fd.get('mode') || 'Cash'), note = String(fd.get('note') || '').trim(), newDeadline = String(fd.get('newDeadline') || '').trim();
@@ -3102,7 +3110,7 @@
           }
           return;
         }
-        if (e.target.id === 'wholesaler-form') {
+        if (e.target.getAttribute('id') === 'wholesaler-form') {
           const fd = new FormData(e.target), id = String(fd.get('id') || '').trim(), name = String(fd.get('name') || '').trim();
           const errEl = document.getElementById('wholesaler-form-error');
           if (!name) {
@@ -3110,6 +3118,8 @@
             showToast('Enter wholesaler name', 'error');
             return;
           }
+          const wp = String(fd.get('phone') || '').replace(/\D/g, '');
+          if (wp && wp.length !== 10) { showToast('Enter 10 digits or leave the phone blank', 'error'); return; }
           if (errEl) errEl.classList.add('hidden');
           if (id) {
             const w = state.data.wholesalers.find((x) => x.id === id);
@@ -3122,7 +3132,7 @@
           }
           return;
         }
-        if (e.target.id === 'wh-rec-form') {
+        if (e.target.getAttribute('id') === 'wh-rec-form') {
           e.preventDefault();
           const fd = new FormData(e.target), whId = String(fd.get('whId') || ''), recId = String(fd.get('recId') || '').trim(), type = String(fd.get('type') || 'purchase');
           const amount = Number(fd.get('amount')) || 0, date = String(fd.get('date') || todayISO()), invoiceNo = String(fd.get('invoiceNo') || '').trim(), item = String(fd.get('item') || '').trim(), mode = String(fd.get('mode') || 'Credit'), note = String(fd.get('note') || '').trim(), newDeadline = String(fd.get('newDeadline') || '').trim();
@@ -3142,7 +3152,7 @@
           }
           return;
         }
-        if (e.target.id === 'cash-form') {
+        if (e.target.getAttribute('id') === 'cash-form') {
           e.preventDefault();
           const fd = new FormData(e.target), id = String(fd.get('id') || '').trim(), type = String(fd.get('type') || 'in'), status = String(fd.get('status') || 'paid');
           const amount = Number(fd.get('amount')) || 0, date = String(fd.get('date') || todayISO()), category = String(fd.get('category') || 'Cash Sales'), mode = String(fd.get('mode') || 'Cash'), note = String(fd.get('note') || '').trim();
@@ -3175,7 +3185,7 @@
           }
           return;
         }
-        if (e.target.id === 'google-credentials-form') {
+        if (e.target.getAttribute('id') === 'google-credentials-form') {
           e.preventDefault();
           const fd = new FormData(e.target);
           const errEl = document.getElementById('gc-error');
@@ -3224,7 +3234,7 @@
           showToast('Account ready! Credentials & data are syncing to your Google Drive.');
           return;
         }
-        if (e.target.id === 'modal-google-client-form') {
+        if (e.target.getAttribute('id') === 'modal-google-client-form') {
           e.preventDefault();
           const fd = new FormData(e.target);
           const cid = String(fd.get('googleClientId') || '').trim();
@@ -3237,14 +3247,17 @@
           startGoogleSignIn();
           return;
         }
-        if (e.target.id === 'cloud-form') {
+        if (e.target.getAttribute('id') === 'cloud-form') {
           e.preventDefault();
           const fd = new FormData(e.target), s = state.data.settings;
-          s.username = String(fd.get('username') || '').trim();
-          s.accountEmail = String(fd.get('accountEmail') || '').trim();
+          const nu = String(fd.get('username') || '').trim(), np = String(fd.get('accountPassword') || '').trim(), nn = String(fd.get('accountPin') || '').trim();
+          if (nu.length < 3 || np.length < 4 || !/^\d{4}$/.test(nn)) { showToast('Username needs 3+ characters, password 4+, PIN exactly 4 digits', 'error'); return; }
+          if (hasAccount(s) && (nu !== s.username || np !== s.accountPassword || nn !== s.accountPin) && String(fd.get('currentPassword') || '').trim() !== s.accountPassword) { showToast('Enter your current password to change login details', 'error'); return; }
+          s.username = nu;
+          s.accountEmail = String(fd.get('accountEmail') || 'lokeshbadrecha@gmail.com').trim();
           s.recoveryEmail = String(fd.get('recoveryEmail') || s.accountEmail).trim();
-          s.accountPassword = String(fd.get('accountPassword') || '').trim();
-          s.accountPin = String(fd.get('accountPin') || '').trim();
+          s.accountPassword = np;
+          s.accountPin = nn;
           s.pinConfigured = /^\d{4}$/.test(s.accountPin);
           s.googleCredentialsConfigured = Boolean(s.username && s.accountPassword && s.pinConfigured);
           s.driveFolderLink = String(fd.get('driveFolderLink') || '').trim();
@@ -3255,7 +3268,7 @@
           saveState(); render(); showToast('Account & Google Drive settings saved');
           return;
         }
-        if (e.target.id === 'settings-form') {
+        if (e.target.getAttribute('id') === 'settings-form') {
           e.preventDefault();
           const fd = new FormData(e.target), s = state.data.settings;
           s.shopName = String(fd.get('shopName') || 'Bhadrecha Electronics').trim();
