@@ -33,7 +33,7 @@
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 antialiased overflow-x-hidden selection:bg-blue-100 selection:text-blue-900">
-  <!-- First-Launch Welcome, Create Account, Sign In with OTP & 4-Digit PIN Screen -->
+  <!-- First-Launch Welcome, Google Sign-In, Username/Password & 4-Digit PIN Screen -->
   <div id="login-screen" class="no-print fixed inset-0 z-50 bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md max-h-[92dvh] overflow-y-auto p-5 sm:p-7 space-y-4 my-auto">
       <div class="flex items-center justify-between gap-3">
@@ -171,7 +171,7 @@
       <!-- Mode 4: Returning Quick 4-Digit PIN Unlock -->
       <form id="login-pin-form" class="hidden space-y-3.5">
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1.5 text-center">Enter 4-Digit PIN for <strong id="pin-user-label">Lokesh Badrecha</strong></label>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5 text-center">Enter 4-Digit PIN for <strong id="pin-user-label">Shop Owner</strong></label>
           <input type="password" name="pin" id="login-pin-input" inputmode="numeric" maxlength="4" required placeholder="• • • •" class="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-center text-xl font-bold tracking-[0.55em] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" />
         </div>
         <div class="grid grid-cols-3 gap-2">
@@ -192,10 +192,8 @@
         <button type="submit" class="w-full min-h-[44px] py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow-sm transition-colors">
           Unlock with 4-Digit PIN
         </button>
-        <div class="flex items-center justify-center gap-3 pt-1 text-xs">
-          <button type="button" id="btn-pin-switch-signin" class="font-semibold text-blue-600 hover:underline">Sign In with OTP</button>
-          <span class="text-slate-300">•</span>
-          <button type="button" id="btn-pin-switch-signup" class="font-semibold text-slate-600 hover:underline">Create New Account</button>
+        <div class="text-center pt-1 text-xs">
+          <button type="button" id="btn-pin-signout" class="font-semibold text-rose-600 hover:underline">Sign Out (Use Google or Username &amp; Password)</button>
         </div>
       </form>
 
@@ -327,14 +325,14 @@
       <div class="p-4 border-t border-slate-800 space-y-2.5">
         <div class="bg-slate-800/70 rounded-xl p-3">
           <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
-            <span id="sidebar-username" class="text-white font-semibold truncate">Lokesh Badrecha</span>
+            <span id="sidebar-username" class="text-white font-semibold truncate">Shop Owner</span>
             <span id="sidebar-month-days" class="text-amber-300 font-medium shrink-0 ml-1">--</span>
           </div>
-          <p id="sidebar-account-email" class="text-[11px] text-slate-400 truncate">lokeshbadrecha@gmail.com</p>
+          <p id="sidebar-account-email" class="text-[11px] text-slate-400 truncate">Not connected</p>
         </div>
-        <button type="button" id="btn-lock-app" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition-colors">
-          <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-          <span>Lock / Sign Out</span>
+        <button type="button" id="btn-inapp-signout-sidebar" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-slate-800 hover:bg-rose-900/60 text-slate-200 hover:text-rose-200 text-xs font-medium transition-colors">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span data-i18n="btn_signout">Sign Out</span>
         </button>
       </div>
     </aside>
@@ -361,8 +359,9 @@
             <button type="button" data-nav="settings" class="lg:hidden p-2 rounded-lg border border-slate-200 bg-white text-slate-600" aria-label="Cloud Sync &amp; Settings">
               <i data-lucide="cloud" class="w-4 h-4 text-blue-600"></i>
             </button>
-            <button type="button" id="btn-lock-app-mobile" class="lg:hidden p-2 rounded-lg border border-slate-200 bg-white text-slate-600" aria-label="Lock App">
-              <i data-lucide="lock" class="w-4 h-4"></i>
+            <button type="button" id="btn-lang-toggle-header" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-bold text-slate-700 shrink-0" title="Switch Language / भाषा बदलें">हिन्दी</button>
+            <button type="button" id="btn-signout-mobile" class="lg:hidden p-2 rounded-lg border border-rose-200 bg-rose-50 text-rose-600" aria-label="Sign Out">
+              <i data-lucide="log-out" class="w-4 h-4"></i>
             </button>
             <button type="button" id="btn-sync-quick" class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium transition-colors" title="Google Drive Sync">
               <span id="header-sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
@@ -656,13 +655,33 @@
         state.locked = true;
       }
 
+      let syncDebounceTimer = null;
+      function scheduleAutoDriveSync() {
+        if (syncDebounceTimer) clearTimeout(syncDebounceTimer);
+        syncDebounceTimer = setTimeout(() => {
+          syncDebounceTimer = null;
+          if (state.googleAccessToken && state.data && state.data.settings && state.data.settings.autoDriveSync !== false) {
+            runCloudSync('push', true);
+          }
+        }, 1500);
+      }
+
+      function handleDriveAuthExpired(silent = false) {
+        state.googleAccessToken = '';
+        const dot = document.getElementById('header-sync-dot');
+        const lbl = document.getElementById('header-sync-label');
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        if (lbl) lbl.textContent = 'Reconnect Google';
+        if (!silent) showToast('Google session expired. Tap "Connect Google" to resume auto-sync.', 'error');
+      }
+
       function saveState(autoPush = true) {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
         } catch (e) {}
         const s = state.data.settings;
         if (autoPush && s && s.autoDriveSync !== false && state.googleAccessToken) {
-          runCloudSync('push', true);
+          scheduleAutoDriveSync();
         }
       }
 
@@ -930,6 +949,7 @@
           const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)&pageSize=5`, {
             headers: { Authorization: `Bearer ${token}` }
           });
+          if (res.status === 401) { handleDriveAuthExpired(true); throw new Error('Session expired'); }
           if (!res.ok) throw new Error('Drive search failed');
           const data = await res.json();
           return Array.isArray(data.files) && data.files.length > 0 ? data.files[0] : null;
@@ -967,7 +987,10 @@
                 },
                 body: jsonStr
               });
-              if (res.status === 404) {
+              if (res.status === 401) {
+                handleDriveAuthExpired(silent);
+                return false;
+              } else if (res.status === 404) {
                 fileId = '';
                 s.googleDriveFileId = '';
               } else if (!res.ok) {
@@ -996,6 +1019,7 @@
                 },
                 body: multipart
               });
+              if (res.status === 401) { handleDriveAuthExpired(silent); return false; }
               if (!res.ok) throw new Error('Drive create failed');
               const created = await res.json();
               s.googleDriveFileId = created.id || '';
@@ -1012,6 +1036,7 @@
             const res = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`, {
               headers: { Authorization: `Bearer ${token}` }
             });
+            if (res.status === 401) { handleDriveAuthExpired(silent); return false; }
             if (!res.ok) throw new Error('Drive download failed');
             const parsed = await res.json();
             const incoming = parsed.payload || parsed;
@@ -1378,6 +1403,7 @@
           gc_pass: 'Create Password *',
           lang_title: 'Language / भाषा',
           lang_sub: 'Switch app & WhatsApp reminders between English and Hindi',
+          btn_signout: 'Sign Out',
           toggle_btn: 'हिन्दी'
         },
         hi: {
@@ -1400,6 +1426,7 @@
           gc_pass: 'नया पासवर्ड बनाएं *',
           lang_title: 'भाषा / Language',
           lang_sub: 'ऐप और व्हाट्सऐप रिमाइंडर को हिन्दी या अंग्रेज़ी में बदलें',
+          btn_signout: 'साइन आउट',
           toggle_btn: 'English'
         }
       };
@@ -1413,6 +1440,8 @@
         });
         const authLangBtn = document.getElementById('btn-lang-toggle-auth');
         if (authLangBtn) authLangBtn.textContent = dict.toggle_btn;
+        const hdrLangBtn = document.getElementById('btn-lang-toggle-header');
+        if (hdrLangBtn) hdrLangBtn.textContent = dict.toggle_btn;
       }
 
       function setLanguage(lang) {
@@ -2340,13 +2369,11 @@
                 <h3 class="text-base font-bold text-slate-900">Account Session &amp; Switching</h3>
                 <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Signed In</span>
               </div>
-              <p class="text-xs text-slate-500 mt-1">Active: <strong class="text-slate-800">${escapeHtml(s.shopName)}</strong> (${escapeHtml(s.username)} • ${escapeHtml(s.accountEmail)}). Switch, sign out, or create a new business account anytime without reinstalling.</p>
+              <p class="text-xs text-slate-500 mt-1">Active: <strong class="text-slate-800">${escapeHtml(s.shopName)}</strong>${s.username ? ` (${escapeHtml(s.username)}${s.accountEmail ? ' • ' + escapeHtml(s.accountEmail) : ''})` : ''}</p>
             </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
               <button type="button" id="btn-inapp-lock-pin" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1.5"><i data-lucide="lock" class="w-3.5 h-3.5"></i> Lock (4-Digit PIN)</button>
-              <button type="button" id="btn-inapp-signin" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold inline-flex items-center gap-1.5"><i data-lucide="log-in" class="w-3.5 h-3.5 text-blue-600"></i> Sign In Another</button>
-              <button type="button" id="btn-inapp-create-account" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold inline-flex items-center gap-1.5"><i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Create New Account</button>
-              <button type="button" id="btn-inapp-signout" class="px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold inline-flex items-center gap-1.5"><i data-lucide="log-out" class="w-3.5 h-3.5"></i> Sign Out</button>
+              <button type="button" id="btn-inapp-signout" class="px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold inline-flex items-center gap-1.5"><i data-lucide="log-out" class="w-3.5 h-3.5"></i> <span data-i18n="btn_signout">Sign Out</span></button>
             </div>
           </div>
 
@@ -2373,14 +2400,14 @@
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Username</label><input type="text" name="username" value="${escapeHtml(s.username || 'Lokesh Badrecha')}" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
-                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Backup Google Drive Email</label><input type="email" name="accountEmail" value="${escapeHtml(s.accountEmail || 'lokeshbadrecha@gmail.com')}" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Username</label><input type="text" name="username" value="${escapeHtml(s.username || '')}" placeholder="Your username" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Backup Google Drive Email</label><input type="email" name="accountEmail" value="${escapeHtml(s.accountEmail || '')}" placeholder="yourgmail@gmail.com" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Recovery Email</label><input type="email" name="recoveryEmail" value="${escapeHtml(s.recoveryEmail || s.accountEmail || 'lokeshbadrecha@gmail.com')}" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
-                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Login Password</label><input type="text" name="accountPassword" value="${escapeHtml(s.accountPassword || '12121212')}" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
-                <div><label class="block text-xs font-semibold text-slate-700 mb-1">4-Digit Quick PIN</label><input type="text" name="accountPin" value="${escapeHtml(s.accountPin || '1234')}" required maxlength="4" pattern="[0-9]{4}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Recovery Email</label><input type="email" name="recoveryEmail" value="${escapeHtml(s.recoveryEmail || s.accountEmail || '')}" placeholder="yourgmail@gmail.com" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Login Password</label><input type="text" name="accountPassword" value="${escapeHtml(s.accountPassword || '')}" placeholder="Create password" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1">4-Digit Quick PIN</label><input type="text" name="accountPin" value="${escapeHtml(s.accountPin || '')}" placeholder="4 digits" required maxlength="4" pattern="[0-9]{4}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2431,8 +2458,12 @@
             <form id="settings-form" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4 shadow-xs">
               <h3 class="text-base font-bold text-slate-900">WhatsApp, UPI ID &amp; Automation Settings</h3>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Shop Name</label><input type="text" name="shopName" value="${escapeHtml(s.shopName)}" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Business / Shop Name</label><input type="text" name="shopName" value="${escapeHtml(s.shopName)}" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
                 <div><label class="block text-xs font-semibold text-slate-700 mb-1">UPI Payee Name</label><input type="text" name="upiPayeeName" value="${escapeHtml(s.upiPayeeName || s.shopName)}" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Business Type</label><input type="text" name="businessCategory" value="${escapeHtml(s.businessCategory || '')}" placeholder="Electronics, General Store..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Business Address / City</label><input type="text" name="shopAddress" value="${escapeHtml(s.shopAddress || '')}" placeholder="Market, City" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2714,13 +2745,7 @@
 
       // ---------- Events ----------
       document.addEventListener('click', (e) => {
-        if (e.target.closest('#btn-pin-switch-signup') || e.target.closest('#btn-inapp-create-account')) {
-          state.locked = true;
-          state.loginMode = 'signup';
-          renderShell();
-          return;
-        }
-        if (e.target.closest('#btn-go-signin') || e.target.closest('#btn-pin-switch-signin') || e.target.closest('#btn-inapp-signin')) {
+        if (e.target.closest('#btn-go-signin')) {
           const errEl = document.getElementById('login-password-error');
           if (errEl) errEl.classList.add('hidden');
           state.locked = true;
@@ -2735,11 +2760,17 @@
           renderShell();
           return;
         }
-        if (e.target.closest('#btn-inapp-signout')) {
+        if (e.target.closest('#btn-inapp-signout') || e.target.closest('#btn-inapp-signout-sidebar') || e.target.closest('#btn-pin-signout') || e.target.closest('#btn-signout-mobile')) {
           setSessionUnlocked(false);
           state.googleAccessToken = '';
           state.data.settings.hasSignedInOnce = false;
           saveState(false);
+          const uInp = document.getElementById('login-username'); if (uInp) uInp.value = '';
+          const pInp = document.getElementById('login-password'); if (pInp) pInp.value = '';
+          const pinInp = document.getElementById('login-pin-input'); if (pinInp) pinInp.value = '';
+          const gErr = document.getElementById('welcome-google-error'); if (gErr) gErr.classList.add('hidden');
+          const pErr = document.getElementById('login-password-error'); if (pErr) pErr.classList.add('hidden');
+          const pinErr = document.getElementById('login-pin-error'); if (pinErr) pinErr.classList.add('hidden');
           state.locked = true;
           state.loginMode = 'welcome';
           renderShell();
@@ -2845,10 +2876,9 @@
         if (e.target.closest('#btn-add-wholesaler') || e.target.closest('#btn-empty-add-wh')) { openWholesalerModal(); return; }
         if (e.target.closest('#btn-quick-cash')) { openCashModal('in'); return; }
         if (e.target.closest('#btn-sync-quick')) { navigate('settings'); return; }
-        if (e.target.closest('#btn-lock-app') || e.target.closest('#btn-lock-app-mobile')) { setSessionUnlocked(false); state.locked = true; state.loginMode = state.data.settings.pinConfigured ? 'pin' : 'password'; renderShell(); return; }
         const langBtn = e.target.closest('[data-set-lang]');
         if (langBtn) { setLanguage(langBtn.dataset.setLang); return; }
-        if (e.target.closest('#btn-lang-toggle-auth')) { setLanguage(state.data.settings.language === 'hi' ? 'en' : 'hi'); return; }
+        if (e.target.closest('#btn-lang-toggle-auth') || e.target.closest('#btn-lang-toggle-header')) { setLanguage(state.data.settings.language === 'hi' ? 'en' : 'hi'); return; }
         if (e.target.closest('#btn-google-signin') || e.target.closest('#btn-settings-google-connect')) { startGoogleSignIn(); return; }
         if (e.target.closest('#btn-google-setup-modal')) { openGoogleSetupModal(); return; }
         if (e.target.closest('#btn-copy-origin')) { const txt = getSuggestedOrigin(); if (navigator.clipboard) { navigator.clipboard.writeText(txt).then(() => showToast('Origin URL copied!')).catch(() => showToast('Copy: ' + txt)); } else { showToast('Copy: ' + txt); } return; }
@@ -3210,11 +3240,11 @@
         if (e.target.id === 'cloud-form') {
           e.preventDefault();
           const fd = new FormData(e.target), s = state.data.settings;
-          s.username = String(fd.get('username') || 'Lokesh Badrecha').trim();
-          s.accountEmail = String(fd.get('accountEmail') || 'lokeshbadrecha@gmail.com').trim();
+          s.username = String(fd.get('username') || '').trim();
+          s.accountEmail = String(fd.get('accountEmail') || '').trim();
           s.recoveryEmail = String(fd.get('recoveryEmail') || s.accountEmail).trim();
-          s.accountPassword = String(fd.get('accountPassword') || '12121212').trim();
-          s.accountPin = String(fd.get('accountPin') || '1234').trim();
+          s.accountPassword = String(fd.get('accountPassword') || '').trim();
+          s.accountPin = String(fd.get('accountPin') || '').trim();
           s.pinConfigured = /^\d{4}$/.test(s.accountPin);
           s.googleCredentialsConfigured = Boolean(s.username && s.accountPassword && s.pinConfigured);
           s.driveFolderLink = String(fd.get('driveFolderLink') || '').trim();
@@ -3230,6 +3260,8 @@
           const fd = new FormData(e.target), s = state.data.settings;
           s.shopName = String(fd.get('shopName') || 'Bhadrecha Electronics').trim();
           s.upiPayeeName = String(fd.get('upiPayeeName') || s.shopName).trim();
+          s.businessCategory = String(fd.get('businessCategory') || '').trim();
+          s.shopAddress = String(fd.get('shopAddress') || '').trim();
           s.upiId = String(fd.get('upiId') || 'bhadrechaelectronics@upi').trim();
           const newSender = String(fd.get('senderWhatsApp') || '').replace(/\D/g, '');
           if (newSender !== s.senderWhatsApp) { s.senderWhatsApp = newSender; s.senderVerified = newSender.length >= 10; }
