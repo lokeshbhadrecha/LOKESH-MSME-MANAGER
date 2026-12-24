@@ -11,6 +11,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script>
     tailwind.config = {
       theme: {
@@ -56,6 +57,23 @@
         </div>
 
         <div class="space-y-2.5">
+          <button type="button" id="btn-google-signin" class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-white hover:bg-slate-50 text-slate-900 border-2 border-slate-200 hover:border-blue-300 text-sm font-semibold shadow-xs transition-colors flex items-center justify-center gap-2.5">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+              <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+            </svg>
+            <span>Continue with Google (Auto Drive Sync)</span>
+          </button>
+          <p id="welcome-google-note" class="text-[11px] text-emerald-700 font-medium text-center">Ready! Sign in with your Google account for automatic private Drive backup.</p>
+
+          <div class="relative flex items-center py-1">
+            <div class="flex-grow border-t border-slate-200"></div>
+            <span class="shrink-0 mx-3 text-[11px] font-medium text-slate-400">or use email &amp; password</span>
+            <div class="flex-grow border-t border-slate-200"></div>
+          </div>
+
           <button type="button" id="btn-go-signup" class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition-colors flex items-center justify-center gap-2">
             <i data-lucide="building-2" class="w-4 h-4"></i>
             <span>Create New Business Account</span>
@@ -307,6 +325,52 @@
         <button type="submit" class="w-full min-h-[44px] py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition-colors">
           Save 4-Digit PIN &amp; Open App
         </button>
+      </form>
+
+      <!-- Mode 6: Set Username, Password & 4-Digit PIN After Google Sign-In -->
+      <form id="google-credentials-form" class="hidden space-y-3.5">
+        <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1">
+          <div class="flex items-center gap-2 text-emerald-800 font-bold text-xs">
+            <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
+            <span>Google Account Verified &amp; Drive Connected!</span>
+          </div>
+          <p class="text-xs text-emerald-800 leading-relaxed">
+            Connected to <strong id="gc-verified-email">your Gmail</strong>. Auto-sync is live with zero Apps Script. Now set a <strong>Username &amp; Password</strong> so you can also log in on any PC without using Google Sign-In.
+          </p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Business / Shop Name *</label>
+          <input type="text" name="shopName" id="gc-shop-name" required placeholder="e.g. Bhadrecha Electronics" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">App Username *</label>
+            <input type="text" name="username" id="gc-username" required placeholder="e.g. Lokesh Badrecha" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">App Password *</label>
+            <input type="password" name="password" id="gc-password" required minlength="4" placeholder="Min 4 characters" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">4-Digit Quick PIN *</label>
+            <input type="password" name="newPin" id="gc-pin-1" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="4 digits" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-center text-base font-bold tracking-[0.35em]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Confirm 4-Digit PIN *</label>
+            <input type="password" name="confirmPin" id="gc-pin-2" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="Re-enter" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-center text-base font-bold tracking-[0.35em]" />
+          </div>
+        </div>
+
+        <p id="gc-error" class="hidden text-xs font-medium text-rose-600"></p>
+        <button type="submit" class="w-full min-h-[46px] py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition-colors">
+          Save Credentials, Sync to Drive &amp; Open App
+        </button>
+        <p class="text-[11px] text-slate-500 text-center">Your data &amp; credentials sync privately inside your own Google Drive.</p>
       </form>
 
       <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
@@ -641,6 +705,9 @@
             driveFolderLink: '',
             driveBackupFile: 'bhadrecha_electronics_data.json',
             driveSyncUrl: '',
+            googleClientId: '963442128408-ci6e4tdmqrp51lknn44vfdv61dmn6ac2.apps.googleusercontent.com',
+            googleDriveFileId: '',
+            googleCredentialsConfigured: false,
             autoDriveSync: true,
             lastSyncedAt: ''
           },
@@ -721,6 +788,7 @@
         signupEmailVerified: false,
         signupPendingOtp: '',
         recoveryPendingOtp: '',
+        googleAccessToken: '',
         customerSearch: '',
         customerFilter: 'all',
         customerSort: 'urgency',
@@ -757,6 +825,7 @@
               if (!state.data.settings.upiId || state.data.settings.upiId === 'bhadraiyaelectronics@upi') state.data.settings.upiId = defaults.settings.upiId;
               if (!state.data.settings.upiPayeeName || state.data.settings.upiPayeeName === 'Bhadraiya Electronics') state.data.settings.upiPayeeName = state.data.settings.shopName || 'Bhadrecha Electronics';
               if (state.data.settings.driveBackupFile === 'bhadraiya_electronics_data.json') state.data.settings.driveBackupFile = defaults.settings.driveBackupFile;
+              if (!state.data.settings.googleClientId) state.data.settings.googleClientId = defaults.settings.googleClientId;
               if (!Array.isArray(state.data.wholesalers)) state.data.wholesalers = buildSeedWholesalers();
               state.data.cashbook = state.data.cashbook.map((e) => Object.assign({ status: 'paid', customerId: '', customerName: '' }, e));
               state.locked = state.data.settings.requireLogin !== false && !isSessionUnlocked();
@@ -778,7 +847,7 @@
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
         } catch (e) {}
         const s = state.data.settings;
-        if (autoPush && s && s.autoDriveSync !== false && s.driveSyncUrl && s.driveSyncUrl.startsWith('https://')) {
+        if (autoPush && s && s.autoDriveSync !== false && (state.googleAccessToken || (s.driveSyncUrl && s.driveSyncUrl.startsWith('https://')))) {
           runCloudSync('push', true);
         }
       }
@@ -1083,8 +1152,243 @@
         }
       }
 
+      // ---------- Google Cloud OAuth & Direct Drive API Sync ----------
+      function getSuggestedOrigin() {
+        try {
+          if (window.location && window.location.origin && window.location.origin.startsWith('https://')) {
+            return window.location.origin;
+          }
+        } catch (e) {}
+        return 'https://lokeshbhadrecha.github.io';
+      }
+
+      async function findGoogleDriveBackupFile(token, fileName) {
+        try {
+          const safeName = String(fileName || 'bhadrecha_electronics_data.json').replace(/'/g, "\'");
+          const q = encodeURIComponent(`name='${safeName}' and trashed=false`);
+          const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)&pageSize=5`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (!res.ok) throw new Error('Drive search failed');
+          const data = await res.json();
+          return Array.isArray(data.files) && data.files.length > 0 ? data.files[0] : null;
+        } catch (err) {
+          throw err;
+        }
+      }
+
+      async function syncViaGoogleDriveApi(direction = 'push', silent = false) {
+        const token = state.googleAccessToken;
+        if (!token) {
+          if (!silent) showToast('Click "Continue with Google" to reconnect your Drive session.', 'error');
+          return false;
+        }
+        const s = state.data.settings;
+        const fileName = String(s.driveBackupFile || 'bhadrecha_electronics_data.json').trim() || 'bhadrecha_electronics_data.json';
+        try {
+          let fileId = s.googleDriveFileId || '';
+          if (!fileId) {
+            const existing = await findGoogleDriveBackupFile(token, fileName);
+            if (existing && existing.id) {
+              fileId = existing.id;
+              s.googleDriveFileId = fileId;
+            }
+          }
+          if (direction === 'push') {
+            const bodyObj = { account: s.accountEmail, updatedAt: new Date().toISOString(), payload: state.data };
+            const jsonStr = JSON.stringify(bodyObj, null, 2);
+            if (fileId) {
+              const res = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(fileId)}?uploadType=media`, {
+                method: 'PATCH',
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                  'Content-Type': 'application/json'
+                },
+                body: jsonStr
+              });
+              if (res.status === 404) {
+                fileId = '';
+                s.googleDriveFileId = '';
+              } else if (!res.ok) {
+                throw new Error('Drive update failed');
+              }
+            }
+            if (!fileId) {
+              const boundary = 'bhadrecha_drive_boundary_' + Date.now();
+              const metadata = { name: fileName, mimeType: 'application/json' };
+              const multipart = [
+                `--${boundary}`,
+                'Content-Type: application/json; charset=UTF-8',
+                '',
+                JSON.stringify(metadata),
+                `--${boundary}`,
+                'Content-Type: application/json',
+                '',
+                jsonStr,
+                `--${boundary}--`
+              ].join('\r\n');
+              const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name', {
+                method: 'POST',
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                  'Content-Type': `multipart/related; boundary=${boundary}`
+                },
+                body: multipart
+              });
+              if (!res.ok) throw new Error('Drive create failed');
+              const created = await res.json();
+              s.googleDriveFileId = created.id || '';
+            }
+            s.lastSyncedAt = new Date().toLocaleString('en-IN');
+            saveState(false);
+            if (!silent) { render(); showToast('Synced privately to your Google Drive!'); }
+            return true;
+          } else {
+            if (!fileId) {
+              if (!silent) showToast('No existing backup found in your Google Drive yet — your current data is ready.', 'info');
+              return false;
+            }
+            const res = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`, {
+              headers: { Authorization: `Bearer ${token}` }
+            });
+            if (!res.ok) throw new Error('Drive download failed');
+            const parsed = await res.json();
+            const incoming = parsed.payload || parsed;
+            if (!Array.isArray(incoming.customers) || !Array.isArray(incoming.cashbook)) {
+              throw new Error('Invalid backup format');
+            }
+            const preservedClientId = s.googleClientId;
+            const preservedFileId = fileId;
+            state.data = incoming;
+            if (!Array.isArray(state.data.wholesalers)) state.data.wholesalers = [];
+            state.data.settings = Object.assign({}, s, state.data.settings || {});
+            if (preservedClientId) state.data.settings.googleClientId = preservedClientId;
+            state.data.settings.googleDriveFileId = preservedFileId;
+            state.data.settings.driveAuthorized = true;
+            state.data.settings.lastSyncedAt = new Date().toLocaleString('en-IN');
+            saveState(false);
+            render();
+            if (!silent) showToast('Restored latest data from your Google Drive!');
+            return true;
+          }
+        } catch (err) {
+          if (!silent) showToast('Google Drive sync failed. Please sign in with Google again or check your Client ID.', 'error');
+          return false;
+        }
+      }
+
+      function openGoogleSetupModal() {
+        const currentId = escapeHtml(state.data.settings.googleClientId || '');
+        const origin = escapeHtml(getSuggestedOrigin());
+        const html = `
+          <div class="space-y-4">
+            <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 space-y-1.5">
+              <p class="font-bold">Enable One-Click "Continue with Google" for All Users</p>
+              <p>Paste your free Google Cloud OAuth Client ID once. After that, every shopkeeper who opens this app simply clicks <strong>Continue with Google → Allow</strong> to save data in their own private Google Drive — zero Apps Script needed.</p>
+            </div>
+            <ol class="text-xs text-slate-700 space-y-1.5 list-decimal pl-5 leading-relaxed">
+              <li>Open <a href="https://console.cloud.google.com/" target="_blank" rel="noopener noreferrer" class="text-blue-600 font-semibold underline">Google Cloud Console</a> and create a free project.</li>
+              <li>Enable the <strong>Google Drive API</strong> under <em>APIs &amp; Services → Library</em>.</li>
+              <li>Configure the <strong>OAuth consent screen</strong> (External) and add scope <code class="px-1 py-0.5 bg-slate-100 rounded text-[11px]">drive.file</code>.</li>
+              <li>Under <em>Credentials → Create OAuth Client ID (Web application)</em>, add authorized JavaScript origin:
+                <div class="mt-1 flex items-center gap-2">
+                  <code class="px-2 py-1 bg-slate-100 border border-slate-200 rounded text-[11px] font-mono select-all">${origin}</code>
+                  <button type="button" id="btn-copy-origin" class="px-2 py-1 rounded bg-slate-900 text-white text-[10px] font-semibold">Copy</button>
+                </div>
+              </li>
+            </ol>
+            <form id="modal-google-client-form" class="space-y-3 pt-1">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Google OAuth Client ID</label>
+                <input type="text" name="googleClientId" value="${currentId}" placeholder="1234567890-xxxxx.apps.googleusercontent.com" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" required />
+              </div>
+              <div class="flex flex-wrap items-center justify-end gap-2">
+                <button type="button" data-close-modal class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Save Client ID &amp; Continue</button>
+              </div>
+            </form>
+          </div>
+        `;
+        openModal('Set Up Google Sign-In (One-Time)', html);
+      }
+
+      function startGoogleSignIn() {
+        const s = state.data.settings;
+        const clientId = String(s.googleClientId || '').trim();
+        if (!clientId) {
+          openGoogleSetupModal();
+          return;
+        }
+        if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+          showToast('Google Sign-In script is still loading. Check your internet connection and tap again.', 'error');
+          return;
+        }
+        try {
+          const tokenClient = window.google.accounts.oauth2.initTokenClient({
+            client_id: clientId,
+            scope: 'https://www.googleapis.com/auth/drive.file email profile',
+            callback: async (tokenResponse) => {
+              if (!tokenResponse || tokenResponse.error || !tokenResponse.access_token) {
+                showToast('Google Sign-In was cancelled or failed.', 'error');
+                return;
+              }
+              state.googleAccessToken = tokenResponse.access_token;
+              try {
+                const profileRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                  headers: { Authorization: `Bearer ${state.googleAccessToken}` }
+                });
+                if (profileRes.ok) {
+                  const profile = await profileRes.json();
+                  if (profile.email) {
+                    s.accountEmail = profile.email;
+                    s.recoveryEmail = profile.email;
+                  }
+                  if (profile.name && (!s.username || s.username === 'Lokesh Badrecha')) {
+                    s.username = profile.name;
+                  }
+                }
+              } catch (e) {}
+              s.driveAuthorized = true;
+              s.hasSignedInOnce = true;
+              saveState(false);
+              // Check if a backup file already exists in this user's Drive
+              let restoredBackup = false;
+              try {
+                const existing = await findGoogleDriveBackupFile(state.googleAccessToken, s.driveBackupFile);
+                if (existing && existing.id) {
+                  s.googleDriveFileId = existing.id;
+                  restoredBackup = await syncViaGoogleDriveApi('pull', true);
+                }
+              } catch (e) {}
+
+              const activeSettings = state.data.settings;
+              activeSettings.driveAuthorized = true;
+              activeSettings.hasSignedInOnce = true;
+
+              if (restoredBackup && activeSettings.googleCredentialsConfigured) {
+                showToast(`Welcome back! Restored latest Drive backup for ${activeSettings.accountEmail}`);
+                setSessionUnlocked(true);
+                state.locked = false;
+                document.getElementById('login-screen').classList.add('hidden');
+                render();
+              } else {
+                showToast(`Google verified (${activeSettings.accountEmail})! Now set your PC Username & Password.`);
+                state.loginMode = 'google_setup_credentials';
+                syncLoginTabs();
+              }
+            }
+          });
+          tokenClient.requestAccessToken({ prompt: 'consent' });
+        } catch (err) {
+          showToast('Could not start Google Sign-In. Verify your OAuth Client ID and authorized origin.', 'error');
+        }
+      }
+
       // ---------- Cloud Sync & Automated Broadcast ----------
       async function runCloudSync(direction = 'push', silent = false) {
+        if (state.googleAccessToken) {
+          return syncViaGoogleDriveApi(direction, silent);
+        }
         const url = String(state.data.settings.driveSyncUrl || '').trim();
         if (!url || !url.startsWith('https://')) {
           if (!silent) { navigate('settings'); showToast('Paste your Google Drive Sync URL in Cloud Sync & Settings first', 'error'); }
@@ -1246,7 +1550,7 @@
       function syncLoginTabs() {
         const mode = state.loginMode;
         const backBtn = document.getElementById('btn-auth-back');
-        if (backBtn) backBtn.classList.toggle('hidden', mode === 'welcome' || mode === 'setup_pin' || mode === 'pin');
+        if (backBtn) backBtn.classList.toggle('hidden', mode === 'welcome' || mode === 'setup_pin' || mode === 'pin' || mode === 'google_setup_credentials');
 
         document.getElementById('auth-welcome-view').classList.toggle('hidden', mode !== 'welcome');
         document.getElementById('login-signup-form').classList.toggle('hidden', mode !== 'signup');
@@ -1255,9 +1559,24 @@
         if (recForm) recForm.classList.toggle('hidden', mode !== 'recovery');
         document.getElementById('login-pin-form').classList.toggle('hidden', mode !== 'pin');
         document.getElementById('setup-pin-form').classList.toggle('hidden', mode !== 'setup_pin');
+        const gcForm = document.getElementById('google-credentials-form');
+        if (gcForm) {
+          gcForm.classList.toggle('hidden', mode !== 'google_setup_credentials');
+          if (mode === 'google_setup_credentials') {
+            const gs = state.data.settings;
+            const em = document.getElementById('gc-verified-email');
+            if (em) em.textContent = gs.accountEmail || 'your Google account';
+            const sn = document.getElementById('gc-shop-name');
+            if (sn && !sn.value) sn.value = gs.shopName || 'Bhadrecha Electronics';
+            const un = document.getElementById('gc-username');
+            if (un && !un.value) un.value = gs.username || '';
+          }
+        }
 
         const pinShortcut = document.getElementById('welcome-pin-shortcut');
         if (pinShortcut) pinShortcut.classList.toggle('hidden', !(state.data.settings.hasSignedInOnce && state.data.settings.pinConfigured));
+        const gNote = document.getElementById('welcome-google-note');
+        if (gNote) gNote.textContent = 'Ready! Sign in with your Google account for automatic private Drive backup.';
 
         const badge = document.getElementById('signup-drive-badge');
         const authLabel = document.getElementById('btn-authorize-drive-label');
@@ -1336,7 +1655,8 @@
 
         const syncDot = document.getElementById('header-sync-dot');
         const syncLabel = document.getElementById('header-sync-label');
-        if (s.driveSyncUrl) { syncDot.className = 'w-2 h-2 rounded-full bg-emerald-500'; syncLabel.textContent = 'Drive Synced'; }
+        if (state.googleAccessToken) { syncDot.className = 'w-2 h-2 rounded-full bg-emerald-500'; syncLabel.textContent = 'Google Drive Live'; }
+        else if (s.driveSyncUrl) { syncDot.className = 'w-2 h-2 rounded-full bg-emerald-500'; syncLabel.textContent = 'Drive Synced'; }
         else { syncDot.className = 'w-2 h-2 rounded-full bg-amber-400'; syncLabel.textContent = 'Connect Drive'; }
 
         const activeNav = state.view === 'customer_detail' ? 'customers' : state.view === 'wholesaler_detail' ? 'wholesalers' : state.view;
@@ -2181,7 +2501,7 @@
             <form id="cloud-form" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4 shadow-xs">
               <div class="flex items-center justify-between gap-2">
                 <h3 class="text-base font-bold text-slate-900">Account Login &amp; Customizable Google Drive</h3>
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${s.driveSyncUrl ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">${s.driveSyncUrl ? 'Auto-Sync Active' : 'Setup Needed'}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${state.googleAccessToken ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : s.driveSyncUrl ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">${state.googleAccessToken ? 'Google Drive Live' : s.driveSyncUrl ? 'Auto-Sync Active' : 'Setup Needed'}</span>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2206,9 +2526,21 @@
                 </div>
               </div>
 
+              <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label class="block text-xs font-semibold text-blue-950">Google OAuth Client ID (Shippable One-Click Sign-In)</label>
+                  <button type="button" id="btn-google-setup-modal" class="text-[11px] font-semibold text-blue-700 hover:underline">Setup Guide</button>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input type="text" name="googleClientId" value="${escapeHtml(s.googleClientId || '')}" placeholder="1234567890-xxxxx.apps.googleusercontent.com" class="flex-1 px-3 py-2 rounded-xl border border-blue-200 bg-white text-xs font-mono" />
+                  <button type="button" id="btn-settings-google-connect" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-blue-300 text-blue-700 text-xs font-semibold whitespace-nowrap shrink-0">${state.googleAccessToken ? 'Reconnect Google' : 'Connect Google'}</button>
+                </div>
+                <p class="text-[11px] text-blue-800/80">Lets anyone who downloads this app sign in with Google and sync privately to their own Drive with zero script setup.</p>
+              </div>
+
               <div>
                 <div class="flex items-center justify-between mb-1">
-                  <label class="block text-xs font-semibold text-slate-700">Google Drive Sync Endpoint URL</label>
+                  <label class="block text-xs font-semibold text-slate-700">Google Apps Script URL (Optional Fallback)</label>
                   <button type="button" id="btn-show-drive-script" class="text-[11px] font-semibold text-blue-600 hover:underline">Get Custom Setup Script</button>
                 </div>
                 <input type="url" name="driveSyncUrl" value="${escapeHtml(s.driveSyncUrl || '')}" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-mono" />
@@ -2879,6 +3211,9 @@
         if (e.target.closest('#btn-quick-cash')) { openCashModal('in'); return; }
         if (e.target.closest('#btn-sync-quick')) { navigate('settings'); return; }
         if (e.target.closest('#btn-lock-app') || e.target.closest('#btn-lock-app-mobile')) { setSessionUnlocked(false); state.locked = true; state.loginMode = state.data.settings.pinConfigured ? 'pin' : 'password'; renderShell(); return; }
+        if (e.target.closest('#btn-google-signin') || e.target.closest('#btn-settings-google-connect')) { startGoogleSignIn(); return; }
+        if (e.target.closest('#btn-google-setup-modal')) { openGoogleSetupModal(); return; }
+        if (e.target.closest('#btn-copy-origin')) { const txt = getSuggestedOrigin(); if (navigator.clipboard) { navigator.clipboard.writeText(txt).then(() => showToast('Origin URL copied!')).catch(() => showToast('Copy: ' + txt)); } else { showToast('Copy: ' + txt); } return; }
         if (e.target.closest('#btn-push-drive')) { runCloudSync('push'); return; }
         if (e.target.closest('#btn-pull-drive')) { runCloudSync('pull'); return; }
         if (e.target.closest('#modal-close') || e.target.closest('#btn-cancel-modal') || e.target.id === 'modal-overlay') { closeModal(); return; }
@@ -3236,6 +3571,68 @@
           }
           return;
         }
+        if (e.target.id === 'google-credentials-form') {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const errEl = document.getElementById('gc-error');
+          const shopName = String(fd.get('shopName') || '').trim();
+          const username = String(fd.get('username') || '').trim();
+          const password = String(fd.get('password') || '').trim();
+          const p1 = String(fd.get('newPin') || '').trim();
+          const p2 = String(fd.get('confirmPin') || '').trim();
+          if (!shopName || !username) {
+            errEl.textContent = 'Please enter both your shop name and username.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          if (password.length < 4) {
+            errEl.textContent = 'Password must be at least 4 characters.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          if (!/^\d{4}$/.test(p1)) {
+            errEl.textContent = 'Quick PIN must be exactly 4 digits.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          if (p1 !== p2) {
+            errEl.textContent = 'Both 4-digit PIN entries must match.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          errEl.classList.add('hidden');
+          const s = state.data.settings;
+          s.shopName = shopName;
+          s.upiPayeeName = shopName;
+          s.username = username;
+          s.accountPassword = password;
+          s.accountPin = p1;
+          s.pinConfigured = true;
+          s.googleCredentialsConfigured = true;
+          s.driveAuthorized = true;
+          s.hasSignedInOnce = true;
+          s.requireLogin = true;
+          saveState(true);
+          setSessionUnlocked(true);
+          state.locked = false;
+          document.getElementById('login-screen').classList.add('hidden');
+          render();
+          showToast('Account ready! Credentials & data are syncing to your Google Drive.');
+          return;
+        }
+        if (e.target.id === 'modal-google-client-form') {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const cid = String(fd.get('googleClientId') || '').trim();
+          if (!cid) { showToast('Please enter a valid Google OAuth Client ID', 'error'); return; }
+          state.data.settings.googleClientId = cid;
+          saveState(false);
+          closeModal();
+          syncLoginTabs();
+          showToast('Google Client ID saved! Opening Google Sign-In...');
+          startGoogleSignIn();
+          return;
+        }
         if (e.target.id === 'cloud-form') {
           e.preventDefault();
           const fd = new FormData(e.target), s = state.data.settings;
@@ -3245,8 +3642,10 @@
           s.accountPassword = String(fd.get('accountPassword') || '12121212').trim();
           s.accountPin = String(fd.get('accountPin') || '1234').trim();
           s.pinConfigured = /^\d{4}$/.test(s.accountPin);
+          s.googleCredentialsConfigured = Boolean(s.username && s.accountPassword && s.pinConfigured);
           s.driveFolderLink = String(fd.get('driveFolderLink') || '').trim();
           s.driveBackupFile = String(fd.get('driveBackupFile') || 'bhadrecha_electronics_data.json').trim();
+          s.googleClientId = String(fd.get('googleClientId') || '').trim();
           s.driveSyncUrl = String(fd.get('driveSyncUrl') || '').trim();
           s.autoDriveSync = fd.get('autoDriveSync') === 'on';
           s.requireLogin = fd.get('requireLogin') === 'on';
