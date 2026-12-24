@@ -66,7 +66,7 @@
           </button>
         </div>
 
-        <div id="welcome-pin-shortcut" class="pt-2 border-t border-slate-100 text-center">
+        <div id="welcome-pin-shortcut" class="hidden pt-2 border-t border-slate-100 text-center">
           <button type="button" id="btn-go-pin" class="text-xs font-semibold text-blue-600 hover:text-blue-700 inline-flex items-center gap-1">
             <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
             <span>Already set up on this device? Unlock with 4-Digit PIN</span>
@@ -166,7 +166,10 @@
             <input type="text" name="username" id="login-username" value="Lokesh Badrecha" required autocomplete="username" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Password *</label>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-semibold text-slate-700">Password *</label>
+              <button type="button" id="btn-go-recovery" class="text-[11px] font-semibold text-blue-600 hover:underline">Forgot username / password?</button>
+            </div>
             <input type="password" name="password" id="login-password" required placeholder="Enter password" autocomplete="current-password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" />
           </div>
           <div>
@@ -211,6 +214,43 @@
           </div>
         </div>
         <p id="login-password-error" class="hidden text-xs font-medium text-rose-600"></p>
+      </form>
+
+      <!-- Mode 3b: Recover Username & Reset Password via Gmail -->
+      <form id="login-recovery-form" class="hidden space-y-3.5">
+        <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-slate-700">
+          Enter your registered Gmail address. Your <strong>username</strong> and a <strong>6-digit reset OTP</strong> will be sent directly to your email (never shown on this screen).
+        </div>
+        <div id="recovery-step-email" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Registered Gmail Address *</label>
+            <input type="email" name="recoveryLookupEmail" id="recovery-lookup-email" required placeholder="yourgmail@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Google Apps Script URL *</label>
+            <input type="url" name="recoveryScriptUrl" id="recovery-script-url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono" />
+          </div>
+          <button type="button" id="btn-send-recovery-email" class="w-full min-h-[44px] py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition-colors">
+            Send Username &amp; Reset OTP to Email
+          </button>
+        </div>
+        <div id="recovery-step-reset" class="hidden space-y-3">
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+            Check your Gmail inbox at <strong id="recovery-sent-to"></strong> for your username and 6-digit password reset OTP.
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">6-Digit Reset OTP from Email *</label>
+            <input type="text" name="recoveryOtp" id="recovery-otp-input" inputmode="numeric" maxlength="6" placeholder="6-digit OTP" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-center text-lg font-bold tracking-[0.4em]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">New Password (min 4 characters) *</label>
+            <input type="password" name="newPassword" id="recovery-new-password" minlength="4" placeholder="Enter new password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          </div>
+          <button type="submit" class="w-full min-h-[44px] py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition-colors">
+            Verify OTP &amp; Reset Password
+          </button>
+        </div>
+        <p id="recovery-error" class="hidden text-xs font-medium text-rose-600"></p>
       </form>
 
       <!-- Mode 4: Returning Quick 4-Digit PIN Unlock -->
@@ -454,48 +494,63 @@
       }
 
       function buildAppsScriptCode(settings) {
-        const email = settings.accountEmail || 'lokeshbadrecha@gmail.com';
-        const fileName = (settings.driveBackupFile || 'bhadrecha_electronics_data.json').replace(/'/g, '');
-        return `// Paste this in script.google.com signed in as ${email}
-// Deploy -> New deployment -> Web app -> Execute as: Me -> Who has access: Anyone
-const FILE_NAME = '${fileName}';
-
-function getOrCreateFile() {
-  const files = DriveApp.getFilesByName(FILE_NAME);
-  if (files.hasNext()) return files.next();
-  return DriveApp.createFile(FILE_NAME, '{}', MimeType.PLAIN_TEXT);
-}
-
-function doGet() {
-  const content = getOrCreateFile().getBlob().getDataAsString();
-  return ContentService.createTextOutput(content).setMimeType(ContentService.MimeType.JSON);
-}
-
-function doPost(e) {
-  const raw = e.postData && e.postData.contents ? e.postData.contents : '{}';
-  try {
-    const parsed = JSON.parse(raw);
-    if (parsed && parsed.action === 'send_otp') {
-      const toEmail = String(parsed.email || '').trim();
-      const otpCode = String(parsed.otp || '').trim();
-      const shop = String(parsed.shopName || 'Bhadrecha Electronics').trim();
-      if (!toEmail || !otpCode) {
-        return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'Missing email or OTP' }))
-          .setMimeType(ContentService.MimeType.JSON);
-      }
-      MailApp.sendEmail({
-        to: toEmail,
-        subject: shop + ' — Your Sign-In OTP: ' + otpCode,
-        body: ['Hello,', '', 'Your 6-digit sign-in OTP for ' + shop + ' is: ' + otpCode, '', 'Enter this code in the app to complete sign-in. If you did not request this, please ignore this email.'].join(String.fromCharCode(10))
-      });
-      return ContentService.createTextOutput(JSON.stringify({ ok: true, sent: true }))
-        .setMimeType(ContentService.MimeType.JSON);
-    }
-  } catch (err) {}
-  getOrCreateFile().setContent(raw);
-  return ContentService.createTextOutput(JSON.stringify({ ok: true, savedAt: new Date().toISOString() }))
-    .setMimeType(ContentService.MimeType.JSON);
-}`;
+        const email = String(settings.accountEmail || 'lokeshbadrecha@gmail.com').replace(/[\r\n]/g, '').trim();
+        const fileName = String(settings.driveBackupFile || 'bhadrecha_electronics_data.json').replace(/['\\\r\n]/g, '').trim();
+        const lines = [
+          '// Paste this in script.google.com signed in as ' + email,
+          '// Deploy -> New deployment -> Web app -> Execute as: Me -> Who has access: Anyone',
+          "const FILE_NAME = '" + fileName + "';",
+          '',
+          'function getOrCreateFile() {',
+          '  const files = DriveApp.getFilesByName(FILE_NAME);',
+          '  if (files.hasNext()) return files.next();',
+          "  return DriveApp.createFile(FILE_NAME, '{}', MimeType.PLAIN_TEXT);",
+          '}',
+          '',
+          'function jsonOut(obj) {',
+          '  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);',
+          '}',
+          '',
+          'function doGet() {',
+          '  const content = getOrCreateFile().getBlob().getDataAsString();',
+          '  return ContentService.createTextOutput(content).setMimeType(ContentService.MimeType.JSON);',
+          '}',
+          '',
+          'function doPost(e) {',
+          "  const raw = e && e.postData && e.postData.contents ? e.postData.contents : '{}';",
+          '  try {',
+          '    const parsed = JSON.parse(raw);',
+          "    if (parsed && parsed.action === 'send_otp') {",
+          "      const toEmail = String(parsed.email || '').trim();",
+          "      const otpCode = String(parsed.otp || '').trim();",
+          "      const shop = String(parsed.shopName || 'Bhadrecha Electronics').trim();",
+          "      if (!toEmail || !otpCode) return jsonOut({ ok: false, error: 'Missing email or OTP' });",
+          '      MailApp.sendEmail({',
+          '        to: toEmail,',
+          "        subject: shop + ' - Sign-In OTP: ' + otpCode,",
+          "        body: ['Hello,', '', 'Your 6-digit OTP for ' + shop + ' is: ' + otpCode, '', 'Enter this code in the app to continue.'].join(String.fromCharCode(10))",
+          '      });',
+          '      return jsonOut({ ok: true, sent: true });',
+          '    }',
+          "    if (parsed && parsed.action === 'send_recovery') {",
+          "      const toEmail = String(parsed.email || '').trim();",
+          "      const username = String(parsed.username || '').trim();",
+          "      const otpCode = String(parsed.otp || '').trim();",
+          "      const shop = String(parsed.shopName || 'Bhadrecha Electronics').trim();",
+          "      if (!toEmail || !otpCode) return jsonOut({ ok: false, error: 'Missing email or reset code' });",
+          '      MailApp.sendEmail({',
+          '        to: toEmail,',
+          "        subject: shop + ' - Username & Password Reset Code',",
+          "        body: ['Hello,', '', 'Account Username: ' + username, '6-Digit Password Reset OTP: ' + otpCode, '', 'Enter this OTP in the app to set a new password. If you did not request this, ignore this email.'].join(String.fromCharCode(10))",
+          '      });',
+          '      return jsonOut({ ok: true, sent: true });',
+          '    }',
+          '  } catch (err) {}',
+          '  getOrCreateFile().setContent(raw);',
+          '  return jsonOut({ ok: true, savedAt: new Date().toISOString() });',
+          '}'
+        ];
+        return lines.join('\n');
       }
 
       // ---------- Date & Format Helpers ----------
@@ -665,6 +720,7 @@ function doPost(e) {
         signupDriveAuthorized: false,
         signupEmailVerified: false,
         signupPendingOtp: '',
+        recoveryPendingOtp: '',
         customerSearch: '',
         customerFilter: 'all',
         customerSort: 'urgency',
@@ -1128,11 +1184,13 @@ function doPost(e) {
         document.getElementById('auth-welcome-view').classList.toggle('hidden', mode !== 'welcome');
         document.getElementById('login-signup-form').classList.toggle('hidden', mode !== 'signup');
         document.getElementById('login-password-form').classList.toggle('hidden', mode !== 'password');
+        const recForm = document.getElementById('login-recovery-form');
+        if (recForm) recForm.classList.toggle('hidden', mode !== 'recovery');
         document.getElementById('login-pin-form').classList.toggle('hidden', mode !== 'pin');
         document.getElementById('setup-pin-form').classList.toggle('hidden', mode !== 'setup_pin');
 
         const pinShortcut = document.getElementById('welcome-pin-shortcut');
-        if (pinShortcut) pinShortcut.classList.toggle('hidden', !state.data.settings.pinConfigured);
+        if (pinShortcut) pinShortcut.classList.toggle('hidden', !(state.data.settings.hasSignedInOnce && state.data.settings.pinConfigured));
 
         const badge = document.getElementById('signup-drive-badge');
         const authLabel = document.getElementById('btn-authorize-drive-label');
@@ -2450,6 +2508,80 @@ function doPost(e) {
           showToast('Signed out cleanly');
           return;
         }
+        if (e.target.closest('#btn-go-recovery')) {
+          state.recoveryPendingOtp = '';
+          const step1 = document.getElementById('recovery-step-email');
+          const step2 = document.getElementById('recovery-step-reset');
+          const errEl = document.getElementById('recovery-error');
+          const emInp = document.getElementById('recovery-lookup-email');
+          const scInp = document.getElementById('recovery-script-url');
+          if (step1) step1.classList.remove('hidden');
+          if (step2) step2.classList.add('hidden');
+          if (errEl) errEl.classList.add('hidden');
+          if (emInp && !emInp.value && state.data.settings.accountEmail) emInp.value = state.data.settings.accountEmail;
+          if (scInp && !scInp.value && state.data.settings.driveSyncUrl) scInp.value = state.data.settings.driveSyncUrl;
+          state.loginMode = 'recovery';
+          syncLoginTabs();
+          return;
+        }
+        if (e.target.closest('#btn-send-recovery-email')) {
+          const s = state.data.settings;
+          const em = String((document.getElementById('recovery-lookup-email') || {}).value || '').trim();
+          const scUrl = String((document.getElementById('recovery-script-url') || {}).value || s.driveSyncUrl || '').trim();
+          const errEl = document.getElementById('recovery-error');
+          if (!em || !em.includes('@')) {
+            errEl.textContent = 'Enter your registered email address.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          const matchesAccount = em.toLowerCase() === String(s.accountEmail || '').trim().toLowerCase()
+            || em.toLowerCase() === String(s.recoveryEmail || '').trim().toLowerCase();
+          if (!matchesAccount) {
+            errEl.textContent = 'No account on this device matches that email address.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          if (!scUrl || !scUrl.startsWith('https://')) {
+            errEl.textContent = 'Paste your deployed Google Apps Script URL above so the app can email your username & reset OTP.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          errEl.classList.add('hidden');
+          s.driveSyncUrl = scUrl;
+          saveState(false);
+          const otp = String(Math.floor(100000 + Math.random() * 900000));
+          state.recoveryPendingOtp = otp;
+          const btn = document.getElementById('btn-send-recovery-email');
+          if (btn) { btn.disabled = true; btn.textContent = 'Sending Email...'; }
+          fetch(scUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'send_recovery',
+              email: em,
+              username: s.username || 'Lokesh Badrecha',
+              otp,
+              shopName: s.shopName || 'Bhadrecha Electronics'
+            })
+          })
+            .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+            .then((d) => {
+              if (!d || d.ok === false) throw new Error('Failed');
+              document.getElementById('recovery-sent-to').textContent = em;
+              document.getElementById('recovery-step-email').classList.add('hidden');
+              document.getElementById('recovery-step-reset').classList.remove('hidden');
+              showToast(`Username & reset OTP emailed to ${em}`);
+            })
+            .catch(() => {
+              state.recoveryPendingOtp = '';
+              errEl.textContent = 'Could not send email via Apps Script URL. Make sure you re-deployed the updated script with MailApp access.';
+              errEl.classList.remove('hidden');
+            })
+            .finally(() => {
+              if (btn) { btn.disabled = false; btn.textContent = 'Send Username & Reset OTP to Email'; }
+            });
+          return;
+        }
         if (e.target.closest('#btn-auth-back')) {
           state.pendingOtp = '';
           state.loginMode = 'welcome';
@@ -2890,6 +3022,31 @@ function doPost(e) {
           state.locked = false;
           render();
           showToast('4-Digit Quick PIN saved! Future opens will unlock with your PIN.');
+          return;
+        }
+        if (e.target.id === 'login-recovery-form') {
+          const fd = new FormData(e.target), errEl = document.getElementById('recovery-error');
+          const otp = String(fd.get('recoveryOtp') || '').trim();
+          const newPwd = String(fd.get('newPassword') || '').trim();
+          if (!state.recoveryPendingOtp || otp !== state.recoveryPendingOtp) {
+            errEl.textContent = 'Incorrect 6-digit reset OTP. Check your Gmail inbox and try again.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          if (newPwd.length < 4) {
+            errEl.textContent = 'New password must be at least 4 characters.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          errEl.classList.add('hidden');
+          state.data.settings.accountPassword = newPwd;
+          state.recoveryPendingOtp = '';
+          saveState();
+          document.getElementById('recovery-otp-input').value = '';
+          document.getElementById('recovery-new-password').value = '';
+          state.loginMode = 'password';
+          renderShell();
+          showToast('Password updated! You can now sign in with your new password.');
           return;
         }
         if (e.target.id === 'login-pin-form') {
