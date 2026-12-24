@@ -30,9 +30,18 @@
       .no-print { display: none !important; }
       body { background: #fff !important; }
     }
+
+    /* Bhadracha Services — Logo #7 Theme (Cobalt Blue / Sky Blue / Electric Teal) */
+    :root { --bs-cobalt: #1d4ed8; --bs-sky: #0284c7; --bs-teal: #06b6d4; }
+    .bg-blue-600 { background-image: linear-gradient(135deg, #1d4ed8 0%, #0284c7 60%, #06b6d4 100%) !important; }
+    .hover\:bg-blue-700:hover { background-image: linear-gradient(135deg, #1e40af 0%, #0369a1 60%, #0891b2 100%) !important; }
+    .text-blue-600 { color: #0284c7 !important; }
+    .border-blue-500, .border-blue-600 { border-color: #0284c7 !important; }
+    .bg-slate-900.text-white.nav-btn-active, aside .bg-blue-600 { background-image: linear-gradient(135deg, #1d4ed8 0%, #0284c7 65%, #06b6d4 100%) !important; }
+    #login-screen { background: radial-gradient(circle at top left, rgba(29,78,216,0.92), rgba(2,132,199,0.88) 45%, rgba(6,182,212,0.84) 100%) !important; }
   </style>
   <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#1e3a8a">
+  <meta name="theme-color" content="#0284c7">
   <link rel="apple-touch-icon" href="icon-192.png">
   <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});</script>
   <script src="config.js"></script>
@@ -43,8 +52,8 @@
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md max-h-[92dvh] overflow-y-auto p-5 sm:p-7 space-y-4 my-auto">
       <div class="flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-          <div class="w-11 h-11 rounded-xl bg-blue-600 flex items-center justify-center shrink-0 shadow-sm">
-            <i data-lucide="zap" class="w-6 h-6 text-white"></i>
+          <div class="w-12 h-12 rounded-xl bg-white border border-sky-100 flex items-center justify-center shrink-0 shadow-sm overflow-hidden p-0.5">
+            <img src="icon-192.png" alt="Bhadracha Services" class="w-full h-full object-contain rounded-lg" />
           </div>
           <div class="min-w-0">
             <h1 id="login-shop-name" class="text-lg font-bold text-slate-900 truncate">My Shop</h1>
@@ -284,8 +293,8 @@
     <!-- Desktop Sidebar -->
     <aside class="no-print hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-slate-900 text-slate-100 border-r border-slate-800 z-30">
       <div class="p-5 border-b border-slate-800 flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center shrink-0 shadow-sm">
-          <i data-lucide="zap" class="w-5 h-5 text-white"></i>
+        <div class="w-10 h-10 rounded-xl bg-white border border-sky-200/80 flex items-center justify-center shrink-0 shadow-sm overflow-hidden p-0.5">
+          <img src="icon-192.png" alt="Bhadracha Services" class="w-full h-full object-contain rounded-lg" />
         </div>
         <div class="min-w-0">
           <h1 id="sidebar-shop-name" class="font-bold text-sm tracking-tight text-white truncate">My Shop</h1>
@@ -347,8 +356,8 @@
       <header class="no-print sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 py-3">
         <div class="max-w-7xl mx-auto flex items-center justify-between gap-2.5">
           <div class="flex items-center gap-2.5 min-w-0">
-            <div class="lg:hidden w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center shrink-0">
-              <i data-lucide="zap" class="w-4 h-4 text-white"></i>
+            <div class="lg:hidden w-9 h-9 rounded-lg bg-white border border-sky-100 flex items-center justify-center shrink-0 shadow-xs overflow-hidden p-0.5">
+              <img src="icon-192.png" alt="Bhadracha Services" class="w-full h-full object-contain rounded-md" />
             </div>
             <div class="min-w-0">
               <h2 id="page-title" class="text-base sm:text-lg font-bold text-slate-900 truncate">Overview</h2>
@@ -663,7 +672,7 @@
               state.data = parsed;
               state.data.settings = Object.assign({}, defaults.settings, parsed.settings || {});
               if (!state.data.settings.upiId || state.data.settings.upiId === 'bhadraiyaelectronics@upi') state.data.settings.upiId = defaults.settings.upiId;
-              if (!state.data.settings.upiPayeeName || state.data.settings.upiPayeeName === 'My Shop') state.data.settings.upiPayeeName = state.data.settings.shopName || 'My Shop';
+              if (!state.data.settings.upiPayeeName || state.data.settings.upiPayeeName === 'My Shop') state.data.settings.upiPayeeName = state.data.settings.shopName || 'Bhadracha Services';
               if (!state.data.settings.googleClientId) state.data.settings.googleClientId = defaults.settings.googleClientId;
               if (!Array.isArray(state.data.wholesalers)) state.data.wholesalers = [];
               if (!state.data.settings.language) state.data.settings.language = 'en';
@@ -700,7 +709,7 @@
       function buildUpiUri(amount = 0, note = '') {
         const s = state.data.settings;
         const pa = (s.upiId || '').trim();
-        const pn = (s.upiPayeeName || s.shopName || 'My Shop').trim();
+        const pn = (s.upiPayeeName || s.shopName || 'Bhadracha Services').trim();
         if (!pa) return '';
         let uri = `upi://pay?pa=${encodeURIComponent(pa)}&pn=${encodeURIComponent(pn)}&cu=INR`;
         if (Number(amount) > 0) uri += `&am=${Math.round(Number(amount))}`;
@@ -943,7 +952,7 @@
             function buildWhatsAppMessage(cust, stats) {
         const s = state.data.settings;
         const upi = (s.upiId || '').trim();
-        const shop = (s.shopName || 'My Shop').trim();
+        const shop = (s.shopName || 'Bhadracha Services').trim();
         const upiLink = buildUpiUri(stats.balance, shop + ' Due');
         const custom = s.template && s.template !== DEFAULT_TEMPLATE_EN && s.template !== DEFAULT_TEMPLATE_HI;
         const fill = (tpl, soon) => tpl
@@ -1928,7 +1937,7 @@
             const em = document.getElementById('gc-verified-email');
             if (em) em.textContent = gs.accountEmail || 'your Google account';
             const sn = document.getElementById('gc-shop-name');
-            if (sn && !sn.value) sn.value = gs.shopName || 'My Shop';
+            if (sn && !sn.value) sn.value = gs.shopName || 'Bhadracha Services';
             const un = document.getElementById('gc-username');
             if (un) { un.value = gs.googleCredentialsConfigured ? (gs.username || '') : ''; setTimeout(() => { try { un.focus(); } catch (e) {} }, 120); }
             const pw = document.getElementById('gc-password'); if (pw) pw.value = '';
@@ -1951,7 +1960,7 @@
       function renderShell() {
         const summary = getOverallSummary();
         const s = state.data.settings;
-        const shopName = s.shopName || 'My Shop';
+        const shopName = s.shopName || 'Bhadracha Services';
         const accEmail = s.accountEmail || 'Not connected';
         const username = s.username || 'Shop Owner';
 
