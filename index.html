@@ -31,6 +31,25 @@
       body { background: #fff !important; }
     }
   </style>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#1e3a8a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Bhadrecha">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
+  <script>
+    window.__deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      window.__deferredInstallPrompt = e;
+    });
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {});
+      });
+    }
+  </script>
 </head>
 <body class="bg-slate-50 text-slate-900 antialiased overflow-x-hidden selection:bg-blue-100 selection:text-blue-900">
   <!-- First-Launch Welcome, Create Account, Sign In with OTP & 4-Digit PIN Screen -->
@@ -626,6 +645,71 @@
         }
       }
       const signedOut = () => { try { return localStorage.getItem('bh_signed_out') === '1'; } catch (e) { return false; } };
+      const DRIVE_TOKEN_KEY = 'bh_gdrive_token_v1';
+      let _silentRefreshInFlight = false;
+      function saveGoogleToken(token, expiresInSec, email) {
+        if (!token) return;
+        state.googleAccessToken = token;
+        const ttlMs = (Math.max(300, Number(expiresInSec) || 3599) - 60) * 1000;
+        try {
+          localStorage.setItem(DRIVE_TOKEN_KEY, JSON.stringify({
+            token,
+            expiresAt: Date.now() + ttlMs,
+            email: String(email || (state.data && state.data.settings && state.data.settings.accountEmail) || '')
+          }));
+        } catch (e) {}
+      }
+      function loadGoogleToken() {
+        try {
+          const raw = localStorage.getItem(DRIVE_TOKEN_KEY);
+          if (!raw) return '';
+          const obj = JSON.parse(raw);
+          if (!obj || !obj.token) return '';
+          if (obj.expiresAt && Date.now() < obj.expiresAt) return obj.token;
+          return '';
+        } catch (e) { return ''; }
+      }
+      function clearGoogleToken() {
+        state.googleAccessToken = '';
+        try { localStorage.removeItem(DRIVE_TOKEN_KEY); } catch (e) {}
+      }
+      function trySilentGoogleReconnect(onDone) {
+        if (_silentRefreshInFlight) { if (onDone) onDone(false); return; }
+        if (signedOut()) { if (onDone) onDone(false); return; }
+        const s = state.data && state.data.settings;
+        if (!s || !s.driveAuthorized || !s.googleClientId) { if (onDone) onDone(false); return; }
+        if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+          if (onDone) onDone(false);
+          return;
+        }
+        _silentRefreshInFlight = true;
+        try {
+          const tc = window.google.accounts.oauth2.initTokenClient({
+            client_id: String(s.googleClientId).trim(),
+            scope: 'https://www.googleapis.com/auth/drive.file email profile',
+            hint: String(s.accountEmail || '').trim() || undefined,
+            error_callback: () => {
+              _silentRefreshInFlight = false;
+              if (onDone) onDone(false);
+            },
+            callback: (resp) => {
+              _silentRefreshInFlight = false;
+              if (resp && resp.access_token && !resp.error) {
+                saveGoogleToken(resp.access_token, resp.expires_in, s.accountEmail);
+                try { render(); } catch (e) {}
+                if (onDone) onDone(true);
+              } else {
+                if (onDone) onDone(false);
+              }
+            }
+          });
+          tc.requestAccessToken({ prompt: '' });
+        } catch (e) {
+          _silentRefreshInFlight = false;
+          if (onDone) onDone(false);
+        }
+      }
+
       let pinTries = 0, pinBlockedUntil = 0;
 
       function loadState() {
@@ -787,21 +871,23 @@
         const upi = (s.upiId || 'bhadrechaelectronics@upi').trim();
         const shop = (s.shopName || 'Bhadrecha Electronics').trim();
         const upiLink = buildUpiUri(stats.balance, shop + ' Due');
-        const isHi = s.language === 'hi';
-        const tpl = s.template || (isHi ? DEFAULT_TEMPLATE_HI : DEFAULT_TEMPLATE_EN);
-        let msg = tpl
-          .replace(/\{customer\}/g, cust.name)
+        const custom = s.template && s.template !== DEFAULT_TEMPLATE_EN && s.template !== DEFAULT_TEMPLATE_HI;
+        const fill = (tpl, soon) => tpl
+          .replace(/\{customer\}/g, () => cust.name)
           .replace(/\{amount\}/g, formatINR(stats.balance))
-          .replace(/\{deadline\}/g, cust.deadline ? formatDate(cust.deadline) : (isHi ? 'तुरंत' : 'Immediate'))
-          .replace(/\{shop\}/g, shop)
-          .replace(/\{upi\}/g, upi)
-          .replace(/\{upi_link\}/g, upiLink);
+          .replace(/\{deadline\}/g, cust.deadline ? formatDate(cust.deadline) : soon)
+          .replace(/\{shop\}/g, () => shop)
+          .replace(/\{upi\}/g, () => upi)
+          .replace(/\{upi_link\}/g, () => upiLink);
+        const isHi = true;
+        let msg = custom ? fill(s.template, 'तुरंत / Immediate')
+          : fill(DEFAULT_TEMPLATE_HI, 'तुरंत') + '\n\n----------\n\n' + fill(DEFAULT_TEMPLATE_EN, 'Immediate');
         if (!msg.includes(upi)) {
           msg += `\n\nUPI ID: *${upi}*`;
         }
         if (!msg.includes('upi://pay')) {
           msg += isHi
-            ? `\nसीधे भुगतान लिंक (GPay / PhonePe / Paytm):\n${upiLink}`
+            ? `\nसीधे भुगतान लिंक / Direct payment link:\n${upiLink}`
             : `\nDirect UPI Payment Link (GPay / PhonePe / Paytm):\n${upiLink}`;
         }
         return msg;
@@ -941,7 +1027,7 @@
           const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=modifiedTime desc&fields=files(id,name,modifiedTime)&pageSize=5`, {
             headers: { Authorization: `Bearer ${token}` }
           });
-          if (!res.ok) throw new Error('Drive search failed');
+          if (!res.ok) { const er = new Error('Drive search failed'); er.status = res.status; throw er; }
           const data = await res.json();
           return Array.isArray(data.files) && data.files.length > 0 ? data.files[0] : null;
         } catch (err) {
@@ -982,7 +1068,7 @@
                 fileId = '';
                 s.googleDriveFileId = '';
               } else if (!res.ok) {
-                throw new Error('Drive update failed');
+                const er = new Error('Drive update failed'); er.status = res.status; throw er;
               }
             }
             if (!fileId) {
@@ -1007,7 +1093,7 @@
                 },
                 body: multipart
               });
-              if (!res.ok) throw new Error('Drive create failed');
+              if (!res.ok) { const er = new Error('Drive create failed'); er.status = res.status; throw er; }
               const created = await res.json();
               s.googleDriveFileId = created.id || '';
             }
@@ -1023,7 +1109,7 @@
             const res = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`, {
               headers: { Authorization: `Bearer ${token}` }
             });
-            if (!res.ok) throw new Error('Drive download failed');
+            if (!res.ok) { const er = new Error('Drive download failed'); er.status = res.status; throw er; }
             const parsed = await res.json();
             const incoming = parsed.payload || parsed;
             if (!Array.isArray(incoming.customers) || !Array.isArray(incoming.cashbook)) {
@@ -1046,6 +1132,12 @@
             return true;
           }
         } catch (err) {
+          if (err && err.status === 401) {
+            clearGoogleToken();
+            trySilentGoogleReconnect((ok) => {
+              if (ok) syncViaGoogleDriveApi(direction, true);
+            });
+          }
           if (!silent) showToast('Google Drive sync failed. Please sign in with Google again or check your Client ID.', 'error');
           return false;
         }
@@ -1160,7 +1252,7 @@
                   showGoogleAuthError(detail ? ('Google Sign-In failed: ' + detail) : 'Google Sign-In was cancelled or failed.');
                   return;
                 }
-                state.googleAccessToken = tokenResponse.access_token;
+                saveGoogleToken(tokenResponse.access_token, tokenResponse.expires_in, state.data.settings.accountEmail);
                 if (btn) {
                   const span = btn.querySelector('span');
                   if (span) span.textContent = 'Verifying account...';
@@ -1182,6 +1274,7 @@
                     if (profile.email) {
                       state.data.settings.accountEmail = profile.email;
                       state.data.settings.recoveryEmail = profile.email;
+                      saveGoogleToken(state.googleAccessToken, tokenResponse.expires_in, profile.email);
                     }
                     if (profile.name && !state.data.settings.username) {
                       state.data.settings.username = profile.name;
@@ -1190,7 +1283,7 @@
                 } catch (e) {}
 
                 if (owner && googleEmail !== owner) {
-                  state.googleAccessToken = '';
+                  clearGoogleToken();
                   resetBtn();
                   showGoogleAuthError('Use the Google account this shop was set up with: ' + owner);
                   return;
@@ -1214,7 +1307,7 @@
                 dropPreset(activeSettings);
                 const exists = hasAccount(activeSettings);
                 if (!exists && lookupFailed) {
-                  state.googleAccessToken = '';
+                  clearGoogleToken();
                   showGoogleAuthError('Could not check your Google Drive for an existing account. Please try again.');
                   return;
                 }
@@ -1239,7 +1332,7 @@
               }
             }
           });
-          tokenClient.requestAccessToken({ prompt: 'consent' });
+          tokenClient.requestAccessToken({ prompt: state.data.settings.driveAuthorized ? '' : 'consent', hint: state.data.settings.accountEmail || undefined });
         } catch (err) {
           showGoogleAuthError('Could not start Google Sign-In. Check that https://lokeshbhadrecha.github.io is added to your OAuth Client ID Authorized JavaScript origins.');
         }
@@ -1537,6 +1630,7 @@
         const syncDot = document.getElementById('header-sync-dot');
         const syncLabel = document.getElementById('header-sync-label');
         if (state.googleAccessToken) { syncDot.className = 'w-2 h-2 rounded-full bg-emerald-500'; syncLabel.textContent = 'Google Drive Live'; }
+        else if (state.data && state.data.settings && state.data.settings.driveAuthorized && !signedOut()) { syncDot.className = 'w-2 h-2 rounded-full bg-blue-400'; syncLabel.textContent = 'Reconnect Google'; }
         else { syncDot.className = 'w-2 h-2 rounded-full bg-amber-400'; syncLabel.textContent = 'Connect Google'; }
 
         const activeNav = state.view === 'customer_detail' ? 'customers' : state.view === 'wholesaler_detail' ? 'wholesalers' : state.view;
@@ -2760,7 +2854,7 @@
         }
         if (e.target.closest('#btn-inapp-signout') || e.target.closest('#btn-inapp-signout-sidebar') || e.target.closest('#btn-pin-signout')) {
           setSessionUnlocked(false);
-          state.googleAccessToken = '';
+          clearGoogleToken();
           try { localStorage.setItem('bh_signed_out', '1'); } catch (e) {}
           const uInp = document.getElementById('login-username'); if (uInp) uInp.value = '';
           const pInp = document.getElementById('login-password'); if (pInp) pInp.value = '';
@@ -3289,8 +3383,181 @@
         }
       });
 
+      const HI = new Map(`Overview|अवलोकन
+Add|जोड़ें
+Customer Dues|ग्राहक बकाया
+Wholesaler Payable|थोक विक्रेता को देय
+Manage|प्रबंधन
+Today's Paid Cash|आज का नकद
+Month-End Notified|महीने के अंत की सूचना
+# day(s) until month-end|महीने के अंत में # दिन
+Notify Earliest — Priority Customer Dues|पहले याद दिलाएँ — ज़रूरी बकाया
+Sorted by longest overdue & nearest deadline|सबसे पुराने बकाया के क्रम में
+View all →|सभी देखें →
+All customer accounts are settled!|सभी ग्राहकों का हिसाब साफ़ है!
+#-Day Cash Flow|# दिन का नकद प्रवाह
+Daily paid incoming vs outgoing (₹)|रोज़ की आवक और जावक (₹)
+Cashbook →|रोकड़ बही →
+Customer Accounts|ग्राहक खाते
+# total accounts • # with pending dues|कुल # खाते • # पर बकाया
+Sort: Earliest Deadline / Urgent|क्रम: नज़दीकी तारीख
+Sort: Highest Due Amount|क्रम: सबसे अधिक बकाया
+Sort: Longest Pending|क्रम: सबसे पुराना बकाया
+Sort: Name (A–Z)|क्रम: नाम
+All|सभी
+Overdue|तारीख निकल चुकी
+Due Soon|जल्द देय
+Pending Due|बकाया
+Settled|चुकता
+Tabs|टैब
+Columns|कॉलम
+Rows|पंक्तियाँ
+Showing|दिखा रहे हैं
+customer accounts|ग्राहक खाते
+Pending Total:|कुल बकाया:
+No matching customer accounts found.|कोई ग्राहक नहीं मिला।
++ Add New Customer|+ नया ग्राहक जोड़ें
+Add New Customer|नया ग्राहक जोड़ें
+Customer Full Name *|ग्राहक का पूरा नाम *
+WhatsApp Number (Optional)|व्हाट्सऐप नंबर (वैकल्पिक)
+Payment Deadline|भुगतान की तारीख
+Address / Village|पता / गाँव
+Opening Due Balance (Optional)|पुराना बकाया (वैकल्पिक)
+Opening Due (₹)|पुराना बकाया (₹)
+Item Purchased|खरीदा गया सामान
+Notes|टिप्पणी
+Cancel|रद्द करें
+Save Customer|ग्राहक सहेजें
+Save Changes|बदलाव सहेजें
+10 digits (leave blank if none)|10 अंक (न हो तो खाली छोड़ें)
+Wholesalers|थोक विक्रेता
+Total Stock Purchased|कुल खरीदा माल
+Total Paid|कुल भुगतान
+Balance Left Payable|बाकी देय
+Export CSV|CSV निकालें
+Add Wholesaler|थोक विक्रेता जोड़ें
++ Add Wholesaler|+ थोक विक्रेता जोड़ें
+All Wholesalers|सभी थोक विक्रेता
+Payment Pending|भुगतान बाकी
+Paid in Full|पूरा भुगतान
+No wholesalers found.|कोई थोक विक्रेता नहीं मिला।
+Wholesaler Name *|थोक विक्रेता का नाम *
+Phone|फ़ोन
+Due Date|देय तारीख
+Market / Address|बाज़ार / पता
+Deadlines & Overdue Alerts|समय-सीमा और बकाया चेतावनी
+Past Deadline (Urgent)|तारीख निकल चुकी (ज़रूरी)
+accounts|खाते
+Due Within # Days|# दिन में देय
+Pending #+ Days|#+ दिन से बाकी
+No pending dues!|कोई बकाया नहीं!
+Month-End WhatsApp & UPI QR|महीने का व्हाट्सऐप और UPI QR
+Verification Required|सत्यापन ज़रूरी
+Verify WhatsApp Number|व्हाट्सऐप नंबर सत्यापित करें
+Send to All Pending (#)|सभी बकायेदारों को भेजें (#)
+Reset Month|महीना रीसेट करें
+Shop UPI Payment QR|दुकान का UPI QR
+Download QR|QR डाउनलोड करें
+Edit UPI|UPI बदलें
+Customers With Pending Dues (#)|बकाया वाले ग्राहक (#)
+No customers have pending dues right now.|अभी किसी पर बकाया नहीं।
+Daily Cashbook|दैनिक रोकड़ बही
+Today|आज
+Last # Days|पिछले # दिन
+This Month|इस महीने
+All Time|पूरा समय
++ Sale / Cash In|+ बिक्री / आवक
+− Expense / Out|− खर्च / जावक
+Paid Incoming|प्राप्त राशि
+Paid Outgoing|दी गई राशि
+Pending (Udhaar)|उधार
+Net Cash in Hand|हाथ में नकद
+Cashbook Entries (#)|प्रविष्टियाँ (#)
+All Status|सभी स्थिति
+Paid Only|केवल भुगतान
+Pending Only|केवल बाकी
+All Flows|आवक और जावक
+Incoming|आवक
+Outgoing|जावक
+All Modes|सभी तरीके
+Cash|नकद
+Bank|बैंक
+Credit|उधार
+No cashbook entries for this filter.|कोई प्रविष्टि नहीं।
+Cloud Sync & Settings|सिंक और सेटिंग्स
+Account Session & Switching|खाता सत्र
+Signed In|साइन इन
+Lock (4-Digit PIN)|लॉक (PIN)
+Username|यूज़रनेम
+Backup Google Drive Email|बैकअप ईमेल
+Recovery Email|रिकवरी ईमेल
+Login Password|पासवर्ड
+4-Digit Quick PIN|4 अंकों का PIN
+Current password (needed to change username, password or PIN)|मौजूदा पासवर्ड (बदलाव के लिए ज़रूरी)
+Require login screen on startup|शुरू में लॉगिन माँगें
+Save Drive & Account|खाता सहेजें
+Reconnect Google|Google दोबारा जोड़ें
+Business / Shop Name|दुकान का नाम
+UPI Payee Name|UPI प्राप्तकर्ता
+Business Type|व्यापार का प्रकार
+Business Address / City|पता / शहर
+Sender WhatsApp Number|भेजने वाला व्हाट्सऐप नंबर
+Country Code|देश कोड
+Month-End Reminder Day|रिमाइंडर का दिन
+WhatsApp Reminder Template|संदेश का नमूना
+Save WhatsApp & UPI Settings|सेटिंग्स सहेजें
+Manual Backup & CSV Export|बैकअप और CSV
+Backup JSON|बैकअप लें
+Restore JSON|बैकअप वापस लाएँ
+Start Fresh (Empty Ledger)|नया खाली खाता
+Customer updated|ग्राहक अपडेट हुआ
+Wholesaler added|थोक विक्रेता जुड़ा
+Saved|सहेजा गया
+Updated|अपडेट हुआ`.split('\n').map((l) => l.split('|')));
+      const originals = new WeakMap();
+      function toHindi(text) {
+        const nums = [], key = text.trim().replace(/\d+/g, (n) => { nums.push(n); return '#'; });
+        const hit = HI.get(key) || HI.get(text.trim());
+        if (!hit) return text;
+        let i = 0;
+        return text.replace(text.trim(), () => (HI.has(key) ? hit.replace(/#/g, () => nums[i++]) : hit));
+      }
+      function translatePage() {
+        const hi = state.data && state.data.settings.language === 'hi';
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        let n;
+        while ((n = walker.nextNode())) {
+          if (n.parentElement.closest('script,style,textarea')) continue;
+          if (hi) { const out = toHindi(n.nodeValue); if (out !== n.nodeValue) { originals.set(n, n.nodeValue); n.nodeValue = out; } }
+          else if (originals.has(n)) { n.nodeValue = originals.get(n); originals.delete(n); }
+        }
+        document.querySelectorAll('[placeholder]').forEach((el) => {
+          if (!el.dataset.ph) el.dataset.ph = el.getAttribute('placeholder');
+          const want = hi ? toHindi(el.dataset.ph) : el.dataset.ph;
+          if (el.getAttribute('placeholder') !== want) el.setAttribute('placeholder', want);
+        });
+      }
+
       // ---------- Init ----------
+      new MutationObserver(translatePage).observe(document.body, { childList: true, subtree: true });
       loadState();
+      if (!signedOut()) {
+        const savedTok = loadGoogleToken();
+        if (savedTok) {
+          state.googleAccessToken = savedTok;
+        } else if (state.data && state.data.settings && state.data.settings.driveAuthorized) {
+          let tries = 0;
+          const waitGsi = setInterval(() => {
+            tries++;
+            if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+              clearInterval(waitGsi);
+              trySilentGoogleReconnect();
+            } else if (tries >= 20) {
+              clearInterval(waitGsi);
+            }
+          }, 300);
+        }
+      }
       render();
     })();
   </script>
