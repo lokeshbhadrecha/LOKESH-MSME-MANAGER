@@ -1,4 +1,4 @@
-const CACHE = 'shop-ledger-v6';
+const CACHE = 'shop-ledger-v7-final';
 const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {

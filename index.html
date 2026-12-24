@@ -399,12 +399,18 @@
           <i data-lucide="layout-dashboard" class="w-5 h-5 mb-0.5"></i>
           <span data-i18n="mob_home">Home</span>
         </button>
-        <button type="button" data-nav="customers" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-[11px] font-medium">
-          <i data-lucide="users" class="w-5 h-5 mb-0.5"></i>
+        <button type="button" data-nav="customers" class="mobile-nav-btn relative flex flex-col items-center justify-center py-1 rounded-lg text-[11px] font-medium">
+          <span class="relative inline-flex">
+            <i data-lucide="users" class="w-5 h-5 mb-0.5"></i>
+            <span id="mob-nav-customers-count" class="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-blue-600 text-white text-[9px] font-bold leading-none flex items-center justify-center shadow-sm">0</span>
+          </span>
           <span data-i18n="mob_customers">Customers</span>
         </button>
-        <button type="button" data-nav="wholesalers" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-[11px] font-medium">
-          <i data-lucide="truck" class="w-5 h-5 mb-0.5"></i>
+        <button type="button" data-nav="wholesalers" class="mobile-nav-btn relative flex flex-col items-center justify-center py-1 rounded-lg text-[11px] font-medium">
+          <span class="relative inline-flex">
+            <i data-lucide="truck" class="w-5 h-5 mb-0.5"></i>
+            <span id="mob-nav-wholesalers-count" class="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-slate-700 text-white text-[9px] font-bold leading-none flex items-center justify-center shadow-sm">0</span>
+          </span>
           <span data-i18n="mob_wholesalers">Wholesalers</span>
         </button>
         <button type="button" data-nav="reminders" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-[11px] font-medium">
@@ -598,6 +604,7 @@
           },
           customers: [],
           wholesalers: [],
+          pendingPayments: [],
           cashbook: []
         };
       }
@@ -624,6 +631,7 @@
         cashFilterType: 'all',
         cashFilterStatus: 'all',
         cashFilterMode: 'all',
+        cashFilterCat: 'all',
         bulkQueue: [],
         bulkIndex: 0,
         chartInstance: null
@@ -795,7 +803,144 @@
         return { totalPurchased, totalPaid, balance, status, daysOverdue };
       }
 
-      function buildWhatsAppMessage(cust, stats) {
+      // ---------- Cashbook Entry Classification & Pending Payment Approval Helpers ----------
+      function getPendingPayments() {
+        if (!Array.isArray(state.data.pendingPayments)) state.data.pendingPayments = [];
+        return state.data.pendingPayments;
+      }
+      function getCashKind(entry) {
+        const cat = String(entry && entry.category || '').toLowerCase();
+        if (entry && entry.type === 'out') return 'expense';
+        if (cat.includes('due')) return 'due';
+        if (cat.includes('service') || cat.includes('repair')) return 'service';
+        return 'item';
+      }
+      function getCashKindMeta(kind) {
+        if (kind === 'due') return { label: 'Due Payment', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
+        if (kind === 'service') return { label: 'Service Sale', cls: 'bg-violet-50 text-violet-700 border-violet-200' };
+        if (kind === 'expense') return { label: 'Expense / Out', cls: 'bg-rose-50 text-rose-700 border-rose-200' };
+        return { label: 'Item Sale', cls: 'bg-blue-50 text-blue-700 border-blue-200' };
+      }
+      function ensurePendingForWhatsApp(custId) {
+        const cust = state.data.customers.find((c) => c.id === custId);
+        if (!cust) return;
+        const st = getCustomerStats(cust);
+        if (!st || st.balance <= 0) return;
+        const list = getPendingPayments();
+        const existing = list.find((p) => p.customerId === cust.id && p.source === 'whatsapp');
+        const refCode = 'WA-' + String(cust.id).slice(-4).toUpperCase() + '-' + String(todayISO()).replace(/-/g, '').slice(2);
+        if (existing) {
+          existing.amount = st.balance;
+          existing.sentDate = todayISO();
+          existing.customerName = cust.name;
+          if (!existing.refCode) existing.refCode = refCode;
+        } else {
+          list.unshift({
+            id: uid('pp'),
+            customerId: cust.id,
+            customerName: cust.name,
+            amount: st.balance,
+            sentDate: todayISO(),
+            refCode,
+            utr: '',
+            source: 'whatsapp',
+            note: 'WhatsApp payment link sent'
+          });
+        }
+        saveState();
+      }
+      function suggestCustomersForPayment(amount, hintText) {
+        const amt = Number(amount) || 0;
+        const txt = String(hintText || '').toLowerCase();
+        const scored = state.data.customers.map((c) => {
+          const st = getCustomerStats(c);
+          let score = 0;
+          if (st.balance > 0) score += 1;
+          if (amt > 0 && Math.abs(st.balance - amt) < 1) score += 100;
+          else if (amt > 0 && st.balance >= amt) score += 25;
+          if (txt && c.name && txt.includes(c.name.toLowerCase())) score += 80;
+          if (txt && c.phone && txt.includes(String(c.phone).replace(/\D/g, '').slice(-6))) score += 60;
+          const pendingMatch = getPendingPayments().some((p) => p.customerId === c.id && amt > 0 && Math.abs(Number(p.amount) - amt) < 1);
+          if (pendingMatch) score += 40;
+          return { cust: c, balance: st.balance, score };
+        });
+        return scored.sort((a, b) => b.score - a.score || b.balance - a.balance);
+      }
+      function parsePaymentSms(raw) {
+        const s = String(raw || '');
+        const amtMatch = s.match(/(?:rs\.?|inr|₹)\s*([\d,]+(?:\.\d{1,2})?)/i) || s.match(/([\d,]+(?:\.\d{1,2})?)\s*(?:rs|inr|rupees)/i) || s.match(/\b(\d{2,7})\b/);
+        const utrMatch = s.match(/(?:utr|ref|txn|rrn|upi)[:\s#-]*([a-z0-9]{6,22})/i);
+        const fromMatch = s.match(/(?:from|by)\s+([A-Za-z][A-Za-z\s]{2,28})/i);
+        return {
+          amount: amtMatch ? Math.round(Number(amtMatch[1].replace(/,/g, ''))) : '',
+          utr: utrMatch ? utrMatch[1] : '',
+          sender: fromMatch ? fromMatch[1].trim() : ''
+        };
+      }
+      function openLogReceivedUpiModal() {
+        const ranked = suggestCustomersForPayment(0, '');
+        const opts = ranked.map((x) => `<option value="${escapeHtml(x.cust.id)}">${escapeHtml(x.cust.name)}${x.balance > 0 ? ` — Due ${formatINR(x.balance)}` : ' — Settled'}</option>`).join('');
+        openModal('Log Received UPI / Match Payment', `
+          <form id="upi-receive-form" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Paste Bank / UPI SMS (Optional — auto-detects amount &amp; customer)</label>
+              <textarea id="upi-sms-input" rows="2" placeholder="e.g. Received Rs. 2,500 from Rahul Sharma via UPI Ref 412345678901" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20"></textarea>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Amount Received (₹) *</label>
+                <input type="number" name="amount" id="upi-recv-amount" min="1" step="1" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">UTR / Ref No. (Optional)</label>
+                <input type="text" name="utr" id="upi-recv-utr" placeholder="12-digit UPI ref" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Suggested Customer *</label>
+              <select name="customerId" id="upi-recv-cust" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                <option value="">— Select Customer —</option>
+                ${opts}
+              </select>
+              <p id="upi-match-hint" class="text-[11px] text-emerald-700 mt-1 hidden"></p>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Note</label>
+              <input type="text" name="note" id="upi-recv-note" placeholder="WhatsApp UPI payment" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            </div>
+            <div class="flex justify-end gap-2 pt-1">
+              <button type="button" id="btn-cancel-modal" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold">Add to Approval Queue</button>
+            </div>
+          </form>
+        `);
+        const updateSuggestions = () => {
+          const sms = document.getElementById('upi-sms-input').value;
+          const amtEl = document.getElementById('upi-recv-amount');
+          const utrEl = document.getElementById('upi-recv-utr');
+          const sel = document.getElementById('upi-recv-cust');
+          const hint = document.getElementById('upi-match-hint');
+          const parsed = parsePaymentSms(sms);
+          if (parsed.amount && !amtEl.dataset.manual) amtEl.value = parsed.amount;
+          if (parsed.utr && !utrEl.value) utrEl.value = parsed.utr;
+          const rankedNow = suggestCustomersForPayment(amtEl.value, sms);
+          sel.innerHTML = `<option value="">— Select Customer —</option>` + rankedNow.map((x) => `<option value="${escapeHtml(x.cust.id)}">${escapeHtml(x.cust.name)}${x.balance > 0 ? ` — Due ${formatINR(x.balance)}` : ' — Settled'}</option>`).join('');
+          if (rankedNow[0] && rankedNow[0].score >= 40) {
+            sel.value = rankedNow[0].cust.id;
+            hint.textContent = `Auto-suggested match: ${rankedNow[0].cust.name} (Due ${formatINR(rankedNow[0].balance)})`;
+            hint.classList.remove('hidden');
+          } else {
+            hint.classList.add('hidden');
+          }
+        };
+        document.getElementById('upi-sms-input').addEventListener('input', updateSuggestions);
+        document.getElementById('upi-recv-amount').addEventListener('input', () => {
+          document.getElementById('upi-recv-amount').dataset.manual = '1';
+          updateSuggestions();
+        });
+      }
+
+            function buildWhatsAppMessage(cust, stats) {
         const s = state.data.settings;
         const upi = (s.upiId || '').trim();
         const shop = (s.shopName || 'My Shop').trim();
@@ -1834,9 +1979,13 @@
         document.getElementById('nav-due-count').textContent = summary.dueCustomersCount;
         document.getElementById('nav-wholesaler-due-count').textContent = summary.whDueCount;
         document.getElementById('nav-overdue-count').textContent = summary.overdueCount;
+        const mobCustEl = document.getElementById('mob-nav-customers-count');
+        const mobWhEl = document.getElementById('mob-nav-wholesalers-count');
+        if (mobCustEl) mobCustEl.textContent = (state.data.customers || []).length;
+        if (mobWhEl) mobWhEl.textContent = (state.data.wholesalers || []).length;
 
         const dLeft = daysLeftInMonth();
-        document.getElementById('sidebar-month-days').textContent = dLeft === 0 ? 'End Today!' : `${dLeft}d left`;
+        document.getElementById('sidebar-month-days').textContent = dLeft === 0 ? 'Month ends today' : `${dLeft}d left in month`;
 
         const mobileDot = document.getElementById('mobile-overdue-dot');
         mobileDot.classList.toggle('hidden', summary.overdueCount === 0);
@@ -2593,17 +2742,77 @@
         if (state.cashFilterType !== 'all') entries = entries.filter((e) => e.type === state.cashFilterType);
         if (state.cashFilterStatus !== 'all') entries = entries.filter((e) => (e.status || 'paid') === state.cashFilterStatus);
         if (state.cashFilterMode !== 'all') entries = entries.filter((e) => e.mode === state.cashFilterMode);
-        entries.sort((a, b) => b.date.localeCompare(a.date));
+        if (state.cashFilterCat && state.cashFilterCat !== 'all') entries = entries.filter((e) => getCashKind(e) === state.cashFilterCat);
+        entries.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
         let periodIn = 0, periodOut = 0, periodPending = 0;
+        let itemSales = 0, serviceSales = 0, dueCollected = 0;
         entries.forEach((e) => {
           const amt = Number(e.amount) || 0;
-          if ((e.status || 'paid') === 'pending') periodPending += amt;
-          else if (e.type === 'in') periodIn += amt;
-          else periodOut += amt;
+          const kind = getCashKind(e);
+          if ((e.status || 'paid') === 'pending') {
+            periodPending += amt;
+          } else if (e.type === 'in') {
+            periodIn += amt;
+            if (kind === 'due') dueCollected += amt;
+            else if (kind === 'service') serviceSales += amt;
+            else itemSales += amt;
+          } else {
+            periodOut += amt;
+          }
         });
         const periodNet = periodIn - periodOut;
+        const pendingList = getPendingPayments();
         const rangeBtn = (val, label) => `<button type="button" data-cash-range="${val}" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${state.cashFilterRange === val ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}">${label}</button>`;
+        const custOptsAll = state.data.customers.map((c) => ({ c, st: getCustomerStats(c) }));
+
+        const approvalsHtml = `
+          <div class="bg-white rounded-2xl border ${pendingList.length > 0 ? 'border-amber-200' : 'border-slate-200'} shadow-xs overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-amber-50/40">
+              <div class="flex items-center gap-2">
+                <i data-lucide="badge-check" class="w-4 h-4 text-amber-600"></i>
+                <h3 class="text-sm font-bold text-slate-900">Pending WhatsApp / UPI Payments to Approve (${pendingList.length})</h3>
+              </div>
+              <button type="button" id="btn-log-upi-payment" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold inline-flex items-center gap-1.5">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Log Received UPI / Paste SMS
+              </button>
+            </div>
+            ${pendingList.length === 0 ? `
+              <div class="px-5 py-4 text-xs text-slate-500">
+                When you send a WhatsApp payment link to a customer, it appears here so you can approve it with one tap once received. Use <strong>Log Received UPI / Paste SMS</strong> to auto-suggest a matching customer.
+              </div>
+            ` : `
+              <div class="divide-y divide-slate-100">
+                ${pendingList.map((p) => {
+                  const selId = p.customerId || '';
+                  const opts = custOptsAll.map(({ c, st }) => `<option value="${escapeHtml(c.id)}" ${selId === c.id ? 'selected' : ''}>${escapeHtml(c.name)}${st.balance > 0 ? ` (Due ${formatINR(st.balance)})` : ''}</option>`).join('');
+                  return `
+                    <div class="px-5 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3" data-pending-row="${escapeHtml(p.id)}">
+                      <div class="space-y-1 min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide ${p.source === 'sms' ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">${p.source === 'sms' ? 'UPI SMS' : 'WhatsApp Link'}</span>
+                          <span class="font-bold text-slate-900 text-sm">${formatINR(p.amount)}</span>
+                          <span class="text-xs text-slate-500">${formatDate(p.sentDate || today)}</span>
+                          ${p.refCode ? `<span class="text-[11px] font-mono text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">${escapeHtml(p.refCode)}</span>` : ''}
+                        </div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                          <select data-pp-cust="${escapeHtml(p.id)}" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white text-slate-800 max-w-[240px]">
+                            <option value="">— Select Customer —</option>${opts}
+                          </select>
+                          <input type="text" data-pp-utr="${escapeHtml(p.id)}" value="${escapeHtml(p.utr || '')}" placeholder="UTR / Ref (optional)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs w-36" />
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" data-approve-pp="${escapeHtml(p.id)}" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Approve &amp; Record</button>
+                        <button type="button" data-dismiss-pp="${escapeHtml(p.id)}" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-rose-50 text-slate-600 hover:text-rose-700 text-xs font-semibold">Dismiss</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        `;
 
         return `
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -2612,22 +2821,32 @@
               <input type="date" id="cash-custom-date" value="${escapeHtml(state.cashCustomDate)}" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-700" />
             </div>
             <div class="flex items-center gap-2 shrink-0 flex-wrap">
-              <button type="button" data-add-cash="in" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs"><i data-lucide="arrow-down-left" class="w-4 h-4"></i> + Sale / Cash In</button>
+              <button type="button" data-add-cash="in" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs"><i data-lucide="arrow-down-left" class="w-4 h-4"></i> + Sale / Due In</button>
               <button type="button" data-add-cash="out" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs"><i data-lucide="arrow-up-right" class="w-4 h-4"></i> − Expense / Out</button>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="bg-white rounded-2xl border border-slate-200 p-4"><span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Paid Incoming</span><p class="text-2xl font-bold text-emerald-600 mt-1.5">+${formatINR(periodIn)}</p></div>
-            <div class="bg-white rounded-2xl border border-slate-200 p-4"><span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Paid Outgoing</span><p class="text-2xl font-bold text-rose-600 mt-1.5">−${formatINR(periodOut)}</p></div>
-            <div class="bg-amber-50/70 rounded-2xl border border-amber-200 p-4"><span class="text-xs font-semibold uppercase tracking-wider text-amber-700">Pending (Udhaar)</span><p class="text-2xl font-bold text-amber-800 mt-1.5">${formatINR(periodPending)}</p></div>
-            <div class="bg-white rounded-2xl border border-slate-200 p-4"><span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Net Cash in Hand</span><p class="text-2xl font-bold ${periodNet >= 0 ? 'text-slate-900' : 'text-rose-600'} mt-1.5">${periodNet >= 0 ? '+' : '−'}${formatINR(Math.abs(periodNet))}</p></div>
+          <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+            <div class="bg-white rounded-2xl border border-blue-200 p-4"><span class="text-[11px] font-semibold uppercase tracking-wider text-blue-700">Item Sales</span><p class="text-xl font-bold text-slate-900 mt-1">+${formatINR(itemSales)}</p></div>
+            <div class="bg-white rounded-2xl border border-violet-200 p-4"><span class="text-[11px] font-semibold uppercase tracking-wider text-violet-700">Service Sales</span><p class="text-xl font-bold text-slate-900 mt-1">+${formatINR(serviceSales)}</p></div>
+            <div class="bg-white rounded-2xl border border-emerald-200 p-4"><span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">Due Payments</span><p class="text-xl font-bold text-emerald-600 mt-1">+${formatINR(dueCollected)}</p></div>
+            <div class="bg-white rounded-2xl border border-rose-200 p-4"><span class="text-[11px] font-semibold uppercase tracking-wider text-rose-700">Expenses / Out</span><p class="text-xl font-bold text-rose-600 mt-1">−${formatINR(periodOut)}</p></div>
+            <div class="col-span-2 lg:col-span-1 bg-slate-900 rounded-2xl border border-slate-800 p-4 text-white"><span class="text-[11px] font-semibold uppercase tracking-wider text-slate-300">Net Cash in Hand</span><p class="text-xl font-bold mt-1">${periodNet >= 0 ? '+' : '−'}${formatINR(Math.abs(periodNet))}</p>${periodPending > 0 ? `<p class="text-[10px] text-amber-300 mt-0.5">Pending Udhaar: ${formatINR(periodPending)}</p>` : ''}</div>
           </div>
+
+          ${approvalsHtml}
 
           <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
             <div class="px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-sm font-bold text-slate-900">Cashbook Entries (${entries.length})</h3>
+              <h3 class="text-sm font-bold text-slate-900">Cashbook Register (${entries.length})</h3>
               <div class="flex items-center gap-2 flex-wrap">
+                <select id="cash-cat-filter" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white text-slate-700">
+                  <option value="all" ${(state.cashFilterCat || 'all') === 'all' ? 'selected' : ''}>All Categories</option>
+                  <option value="item" ${state.cashFilterCat === 'item' ? 'selected' : ''}>Item Sale</option>
+                  <option value="service" ${state.cashFilterCat === 'service' ? 'selected' : ''}>Service Sale</option>
+                  <option value="due" ${state.cashFilterCat === 'due' ? 'selected' : ''}>Due Payment</option>
+                  <option value="expense" ${state.cashFilterCat === 'expense' ? 'selected' : ''}>Expense / Out</option>
+                </select>
                 <select id="cash-status-filter" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white text-slate-700"><option value="all" ${state.cashFilterStatus === 'all' ? 'selected' : ''}>All Status</option><option value="paid" ${state.cashFilterStatus === 'paid' ? 'selected' : ''}>Paid Only</option><option value="pending" ${state.cashFilterStatus === 'pending' ? 'selected' : ''}>Pending Only</option></select>
                 <select id="cash-type-filter" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white text-slate-700"><option value="all" ${state.cashFilterType === 'all' ? 'selected' : ''}>All Flows</option><option value="in" ${state.cashFilterType === 'in' ? 'selected' : ''}>Incoming</option><option value="out" ${state.cashFilterType === 'out' ? 'selected' : ''}>Outgoing</option></select>
                 <select id="cash-mode-filter" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white text-slate-700"><option value="all" ${state.cashFilterMode === 'all' ? 'selected' : ''}>All Modes</option><option value="Cash" ${state.cashFilterMode === 'Cash' ? 'selected' : ''}>Cash</option><option value="UPI" ${state.cashFilterMode === 'UPI' ? 'selected' : ''}>UPI</option><option value="Bank" ${state.cashFilterMode === 'Bank' ? 'selected' : ''}>Bank</option><option value="Credit" ${state.cashFilterMode === 'Credit' ? 'selected' : ''}>Credit</option></select>
@@ -2636,23 +2855,30 @@
             ${entries.length === 0 ? `<div class="p-10 text-center text-sm text-slate-500">No cashbook entries for this filter.</div>` : `
               <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
-                  <thead><tr class="bg-slate-50 border-b border-slate-100 text-[11px] uppercase tracking-wider text-slate-500 font-semibold"><th class="px-5 py-3">Date</th><th class="px-5 py-3">Customer / Category</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Mode</th><th class="px-5 py-3 text-right">Amount</th><th class="px-4 py-3 text-right">Actions</th></tr></thead>
+                  <thead><tr class="bg-slate-50 border-b border-slate-100 text-[11px] uppercase tracking-wider text-slate-500 font-semibold"><th class="px-5 py-3">Date</th><th class="px-5 py-3">Type / Customer</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Mode</th><th class="px-5 py-3 text-right">Amount</th><th class="px-4 py-3 text-right">Actions</th></tr></thead>
                   <tbody class="divide-y divide-slate-100 text-sm">
                     ${entries.map((e) => {
                       const isPending = (e.status || 'paid') === 'pending';
                       const linkedCust = e.customerId ? state.data.customers.find((c) => c.id === e.customerId) : null;
+                      const kind = getCashKind(e);
+                      const kMeta = getCashKindMeta(kind);
                       return `
                         <tr class="hover:bg-slate-50/60">
                           <td class="px-5 py-3.5 whitespace-nowrap text-xs font-medium text-slate-600">${formatDate(e.date)}</td>
                           <td class="px-5 py-3.5">
-                            <div class="flex items-center gap-2 flex-wrap"><span class="font-semibold text-slate-900 text-sm">${escapeHtml(e.category)}</span>${linkedCust ? `<button type="button" data-open-customer="${linkedCust.id}" class="text-xs font-semibold text-blue-600 hover:underline bg-blue-50 px-2 py-0.5 rounded-md">${escapeHtml(linkedCust.name)}</button>` : (e.customerName ? `<span class="text-xs text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">${escapeHtml(e.customerName)}</span>` : '')}</div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${kMeta.cls}">${kMeta.label}</span>
+                              <span class="font-semibold text-slate-900 text-sm">${escapeHtml(e.category)}</span>
+                              ${linkedCust ? `<button type="button" data-open-customer="${linkedCust.id}" class="text-xs font-semibold text-blue-600 hover:underline bg-blue-50 px-2 py-0.5 rounded-md">${escapeHtml(linkedCust.name)}</button>` : (e.customerName ? `<span class="text-xs text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">${escapeHtml(e.customerName)}</span>` : '')}
+                            </div>
                             ${e.note ? `<div class="text-xs text-slate-500 mt-0.5">${escapeHtml(e.note)}</div>` : ''}
                           </td>
                           <td class="px-4 py-3.5 whitespace-nowrap">${isPending ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">Pending</span>` : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Paid</span>`}</td>
                           <td class="px-4 py-3.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-700">${escapeHtml(e.mode || 'Cash')}</span></td>
                           <td class="px-5 py-3.5 whitespace-nowrap text-right font-bold ${isPending ? 'text-amber-700' : (e.type === 'in' ? 'text-emerald-600' : 'text-rose-600')}">${e.type === 'in' ? '+' : '−'}${formatINR(e.amount)}</td>
-                          <td class="px-4 py-3.5 whitespace-nowrap text-right"><div class="inline-flex items-center gap-1"><button type="button" data-edit-cash="${e.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50"><i data-lucide="pencil" class="w-4 h-4"></i></button><button type="button" data-delete-cash="${e.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></td>
-                        </tr>`;
+                          <td class="px-4 py-3.5 whitespace-nowrap text-right"><div class="inline-flex items-center gap-1"><button type="button" data-edit-cash="${e.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50"><i data-lucide="pencil" class="w-4 h-4"></i></button><button type="button" data-del-cash="${e.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></td>
+                        </tr>
+                      `;
                     }).join('')}
                   </tbody>
                 </table>
@@ -2662,8 +2888,7 @@
         `;
       }
 
-      // ---------- View: Cloud Sync & Settings (Customizable Google Drive + WhatsApp UPI & Automation) ----------
-      function renderSettings() {
+            function renderSettings() {
         const s = state.data.settings;
         return `
           <!-- In-App Account Switching: Sign Out, Sign In, Create New Account, Lock PIN -->
@@ -2970,7 +3195,7 @@
 
       function openCashModal(defaultType = 'in', existing = null) {
         const isEdit = Boolean(existing), curType = isEdit ? existing.type : defaultType, curStatus = isEdit ? (existing.status || 'paid') : 'paid';
-        const curCat = isEdit ? existing.category : (curType === 'in' ? 'Cash Sales' : 'Shop Expense');
+        const curCat = isEdit ? existing.category : (curType === 'in' ? 'Item Sale' : 'Shop Expense');
         const curMode = isEdit ? existing.mode : 'Cash', curCustId = isEdit ? (existing.customerId || '') : '';
         const customerOptions = state.data.customers.map((c) => `<option value="${escapeHtml(c.id)}" ${curCustId === c.id ? 'selected' : ''}>${escapeHtml(c.name)} (${hasWhatsApp(c) ? escapeHtml(c.phone) : 'No WhatsApp'})</option>`).join('');
 
@@ -3002,7 +3227,7 @@
               <div><label class="block text-xs font-semibold text-slate-700 mb-1">Date *</label><input type="date" name="date" value="${isEdit ? escapeHtml(existing.date) : todayISO()}" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div><label class="block text-xs font-semibold text-slate-700 mb-1">Category *</label><select name="category" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white">${['Cash Sales', 'UPI Sales', 'Credit Sale (Udhaar)', 'Due Collection', 'Repair / Service', 'Supplier Payment', 'Shop Expense', 'Rent / Electricity', 'Other'].map((cat) => `<option value="${cat}" ${curCat === cat ? 'selected' : ''}>${cat}</option>`).join('')}</select></div>
+              <div><label class="block text-xs font-semibold text-slate-700 mb-1">Category *</label><select name="category" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white">${['Item Sale', 'Service Sale', 'Due Payment', 'Cash Sales', 'UPI Sales', 'Credit Sale (Udhaar)', 'Due Collection', 'Repair / Service', 'Supplier Payment', 'Shop Expense', 'Rent / Electricity', 'Other'].map((cat) => `<option value="${cat}" ${curCat === cat ? 'selected' : ''}>${cat}</option>`).join('')}</select></div>
               <div><label class="block text-xs font-semibold text-slate-700 mb-1">Mode</label><select name="mode" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white">${['Cash', 'UPI', 'Bank', 'Credit'].map((m) => `<option value="${m}" ${curMode === m ? 'selected' : ''}>${m}</option>`).join('')}</select></div>
             </div>
             <div><label class="block text-xs font-semibold text-slate-700 mb-1">Item / Note</label><input type="text" name="note" value="${isEdit ? escapeHtml(existing.note || '') : ''}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
@@ -3136,7 +3361,7 @@
         const openWhBtn = e.target.closest('[data-open-wholesaler]');
         if (openWhBtn) { navigate('wholesaler_detail', openWhBtn.dataset.openWholesaler); return; }
         const waLink = e.target.closest('[data-wa-notify]');
-        if (waLink) { markCustomerNotified(waLink.dataset.waNotify); return; }
+        if (waLink) { ensurePendingForWhatsApp(waLink.dataset.waNotify); markCustomerNotified(waLink.dataset.waNotify); return; }
         const filterBtn = e.target.closest('[data-cust-filter]');
         if (filterBtn) { state.customerFilter = filterBtn.dataset.custFilter; render(); return; }
         const whFilterBtn = e.target.closest('[data-wh-filter]');
@@ -3222,6 +3447,7 @@
       document.addEventListener('change', (e) => {
         if (e.target.id === 'cust-sort-select') { state.customerSort = e.target.value; render(); }
         else if (e.target.id === 'cash-custom-date') { state.cashCustomDate = e.target.value; state.cashFilterRange = 'custom'; render(); }
+        else if (e.target.id === 'cash-cat-filter') { state.cashFilterCat = e.target.value; render(); }
         else if (e.target.id === 'cash-type-filter') { state.cashFilterType = e.target.value; render(); }
         else if (e.target.id === 'cash-status-filter') { state.cashFilterStatus = e.target.value; render(); }
         else if (e.target.id === 'cash-mode-filter') { state.cashFilterMode = e.target.value; render(); }
@@ -3410,7 +3636,7 @@
           } else {
             cust.transactions.push({ id: uid('t'), date, type, amount, item, mode, note });
             if (newDeadline) cust.deadline = newDeadline;
-            if (type === 'payment' && fd.get('syncCashbook') === 'on') state.data.cashbook.unshift({ id: uid('cb'), date, type: 'in', status: 'paid', customerId: cust.id, customerName: cust.name, amount, category: 'Due Collection', mode: mode === 'Credit' ? 'Cash' : mode, note: item });
+            if (type === 'payment' && fd.get('syncCashbook') === 'on') state.data.cashbook.unshift({ id: uid('cb'), date, type: 'in', status: 'paid', customerId: cust.id, customerName: cust.name, amount, category: 'Due Payment', mode: mode === 'Credit' ? 'Cash' : mode, note: item + ' (Linked from Customer Account)' });
             saveState(); closeModal(); render(); showToast('Saved');
           }
           return;
@@ -3484,7 +3710,7 @@
             state.data.cashbook.unshift({ id: uid('cb'), date, type, status, customerId, customerName, amount, category, mode, note });
             if (customerObj && fd.get('syncCustomerLedger') === 'on') {
               if (status === 'pending') customerObj.transactions.push({ id: uid('t'), date, type: 'credit', amount, item: note || category, mode: 'Credit', note: 'Via Daily Cashbook' });
-              else if (type === 'in' && category === 'Due Collection') customerObj.transactions.push({ id: uid('t'), date, type: 'payment', amount, item: note || 'Due Payment', mode, note: 'Via Daily Cashbook' });
+              else if (type === 'in' && (category === 'Due Payment' || category === 'Due Collection')) customerObj.transactions.push({ id: uid('t'), date, type: 'payment', amount, item: note || 'Due Payment', mode, note: 'Linked from Daily Cashbook' });
             }
             saveState(); closeModal(); render(); showToast(status === 'pending' ? 'Pending due recorded' : 'Cash entry saved');
           }
@@ -3775,6 +4001,75 @@ Updated|अपडेट हुआ`.split('\n').map((l) => l.split('|')));
           }, 300);
         }
       }
+      // Pending WhatsApp / UPI Payment Approval Queue handlers
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('#btn-log-upi-payment')) {
+          openLogReceivedUpiModal();
+          return;
+        }
+        const approveBtn = e.target.closest('[data-approve-pp]');
+        if (approveBtn) {
+          const ppId = approveBtn.getAttribute('data-approve-pp');
+          const list = getPendingPayments();
+          const idx = list.findIndex((p) => p.id === ppId);
+          if (idx === -1) return;
+          const pp = list[idx];
+          const sel = document.querySelector(`[data-pp-cust="${ppId}"]`);
+          const utrInp = document.querySelector(`[data-pp-utr="${ppId}"]`);
+          const custId = (sel && sel.value) ? sel.value : pp.customerId;
+          const utr = utrInp ? utrInp.value.trim() : (pp.utr || '');
+          const cust = state.data.customers.find((c) => c.id === custId);
+          if (!cust) { showToast('Please select a customer first', 'error'); return; }
+          const noteText = `UPI Approved${utr ? ' · Ref ' + utr : ''}${pp.refCode ? ' · ' + pp.refCode : ''}`;
+          const today = todayISO();
+          cust.transactions.push({ id: uid('t'), date: today, type: 'payment', amount: Number(pp.amount) || 0, item: 'Due Payment (UPI)', mode: 'UPI', note: noteText });
+          state.data.cashbook.unshift({ id: uid('cb'), date: today, type: 'in', status: 'paid', customerId: cust.id, customerName: cust.name, amount: Number(pp.amount) || 0, category: 'Due Payment', mode: 'UPI', note: noteText });
+          list.splice(idx, 1);
+          saveState();
+          render();
+          showToast(`Approved ${formatINR(pp.amount)} for ${cust.name} & added to Cashbook!`);
+          return;
+        }
+        const dismissBtn = e.target.closest('[data-dismiss-pp]');
+        if (dismissBtn) {
+          const ppId = dismissBtn.getAttribute('data-dismiss-pp');
+          const list = getPendingPayments();
+          const idx = list.findIndex((p) => p.id === ppId);
+          if (idx !== -1) {
+            list.splice(idx, 1);
+            saveState();
+            render();
+            showToast('Removed from approval queue');
+          }
+        }
+      });
+      document.addEventListener('submit', (e) => {
+        if (e.target.getAttribute('id') === 'upi-receive-form') {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const amount = Number(fd.get('amount')) || 0;
+          const custId = String(fd.get('customerId') || '').trim();
+          const utr = String(fd.get('utr') || '').trim();
+          const note = String(fd.get('note') || '').trim() || 'Received UPI payment';
+          const cust = state.data.customers.find((c) => c.id === custId);
+          if (!cust || amount <= 0) { showToast('Select a customer and enter a valid amount', 'error'); return; }
+          getPendingPayments().unshift({
+            id: uid('pp'),
+            customerId: cust.id,
+            customerName: cust.name,
+            amount,
+            sentDate: todayISO(),
+            refCode: '',
+            utr,
+            source: 'sms',
+            note
+          });
+          saveState();
+          closeModal();
+          render();
+          showToast('Added to Approval Queue — click Approve & Record to post!');
+        }
+      });
     })();
   </script>
 </body>
