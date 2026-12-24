@@ -1,10 +1,10 @@
-const CACHE = 'bhadrecha-shop-v2';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE = 'shop-ledger-v6';
+const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(CACHE).then((c) =>
-      Promise.allSettled(SHELL.map((url) => c.add(url)))
+      Promise.allSettled(SHELL.map((u) => c.add(u)))
     ).then(() => self.skipWaiting())
   );
 });
@@ -21,7 +21,6 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const u = new URL(req.url);
-  // Never intercept or cache Google OAuth, Google Drive API, or non-http(s) requests
   if (u.protocol !== 'http:' && u.protocol !== 'https:') return;
   if (/googleapis\.com|accounts\.google|gstatic\.com/i.test(u.host) && !u.host.startsWith('fonts.')) return;
 

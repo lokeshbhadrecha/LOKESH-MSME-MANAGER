@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bhadrecha Electronics — Dues, Wholesalers &amp; Cashbook</title>
+  <title>My Shop — Dues, Wholesalers &amp; Cashbook</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -33,23 +33,9 @@
   </style>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#1e3a8a">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Bhadrecha">
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
-  <script>
-    window.__deferredInstallPrompt = null;
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      window.__deferredInstallPrompt = e;
-    });
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {});
-      });
-    }
-  </script>
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});</script>
+  <script src="config.js"></script>
 </head>
 <body class="bg-slate-50 text-slate-900 antialiased overflow-x-hidden selection:bg-blue-100 selection:text-blue-900">
   <!-- First-Launch Welcome, Create Account, Sign In with OTP & 4-Digit PIN Screen -->
@@ -61,7 +47,7 @@
             <i data-lucide="zap" class="w-6 h-6 text-white"></i>
           </div>
           <div class="min-w-0">
-            <h1 id="login-shop-name" class="text-lg font-bold text-slate-900 truncate">Bhadrecha Electronics</h1>
+            <h1 id="login-shop-name" class="text-lg font-bold text-slate-900 truncate">My Shop</h1>
             <p id="login-shop-sub" class="text-xs text-slate-500 truncate">Windows PC &amp; Android Business Ledger</p>
           </div>
         </div>
@@ -119,12 +105,12 @@
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Business / Shop Name *</label>
-            <input type="text" name="shopName" required placeholder="e.g. Bhadrecha Electronics" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" />
+            <input type="text" name="shopName" required placeholder="e.g. My Shop" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" />
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Unique Username *</label>
-              <input type="text" name="username" required minlength="3" placeholder="e.g. lokesh_shop" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
+              <input type="text" name="username" required minlength="3" placeholder="e.g. my_shop" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Password *</label>
@@ -190,7 +176,7 @@
       <!-- Mode 4: Returning Quick 4-Digit PIN Unlock -->
       <form id="login-pin-form" class="hidden space-y-3.5">
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1.5 text-center">Enter 4-Digit PIN for <strong id="pin-user-label">Lokesh Badrecha</strong></label>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5 text-center">Enter 4-Digit PIN for <strong id="pin-user-label"></strong></label>
           <input type="password" name="pin" id="login-pin-input" inputmode="numeric" maxlength="4" required placeholder="• • • •" class="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-center text-xl font-bold tracking-[0.55em] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" />
         </div>
         <div class="grid grid-cols-3 gap-2">
@@ -223,7 +209,7 @@
             <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
             <span>Set Up Your 4-Digit Quick PIN</span>
           </div>
-          <p class="text-xs text-emerald-800">Every time you open <strong id="setup-pin-shop">Bhadrecha Electronics</strong> on PC or Android, you can unlock quickly using this 4-digit PIN.</p>
+          <p class="text-xs text-emerald-800">Every time you open <strong id="setup-pin-shop">My Shop</strong> on PC or Android, you can unlock quickly using this 4-digit PIN.</p>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
@@ -255,7 +241,7 @@
 
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Business / Shop Name *</label>
-          <input type="text" name="shopName" id="gc-shop-name" required placeholder="e.g. Bhadrecha Electronics" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" />
+          <input type="text" name="shopName" id="gc-shop-name" required placeholder="e.g. My Shop" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -302,7 +288,7 @@
           <i data-lucide="zap" class="w-5 h-5 text-white"></i>
         </div>
         <div class="min-w-0">
-          <h1 id="sidebar-shop-name" class="font-bold text-sm tracking-tight text-white truncate">Bhadrecha Electronics</h1>
+          <h1 id="sidebar-shop-name" class="font-bold text-sm tracking-tight text-white truncate">My Shop</h1>
           <p class="text-xs text-slate-400 truncate">Dues, Wholesalers &amp; Cashbook</p>
         </div>
       </div>
@@ -366,7 +352,7 @@
             </div>
             <div class="min-w-0">
               <h2 id="page-title" class="text-base sm:text-lg font-bold text-slate-900 truncate">Overview</h2>
-              <p id="page-subtitle" class="text-xs text-slate-500 truncate">Bhadrecha Electronics</p>
+              <p id="page-subtitle" class="text-xs text-slate-500 truncate">My Shop</p>
             </div>
           </div>
 
@@ -572,17 +558,23 @@
       }
 
       function buildSeedData() {
+        const data = buildSeedDataTemplate();
+        data.customers = []; data.wholesalers = []; data.cashbook = [];
+        Object.assign(data.settings, { shopName: 'My Shop', username: '', accountEmail: '', recoveryEmail: '', upiId: '', upiPayeeName: '', senderWhatsApp: '', senderVerified: false, driveBackupFile: 'shop_ledger_data.json' });
+        return data;
+      }
+      function buildSeedDataTemplate() {
         return {
           settings: {
             language: 'en',
-            shopName: 'Bhadrecha Electronics',
+            shopName: 'My Shop',
             businessCategory: 'Electronics & Home Appliances',
             shopAddress: '',
             shopPhone: '',
             countryCode: '91',
             reminderDay: 28,
-            upiId: 'bhadrechaelectronics@upi',
-            upiPayeeName: 'Bhadrecha Electronics',
+            upiId: '',
+            upiPayeeName: 'My Shop',
             senderWhatsApp: '',
             senderVerified: false,
             waWebhookUrl: '',
@@ -597,7 +589,7 @@
             driveAuthorized: false,
             requireLogin: true,
             driveFolderLink: '',
-            driveBackupFile: 'bhadrecha_electronics_data.json',
+            driveBackupFile: 'shop_ledger_data.json',
             googleClientId: '963442128408-ci6e4tdmqrp51lknn44vfdv61dmn6ac2.apps.googleusercontent.com',
             googleDriveFileId: '',
             googleCredentialsConfigured: false,
@@ -645,71 +637,6 @@
         }
       }
       const signedOut = () => { try { return localStorage.getItem('bh_signed_out') === '1'; } catch (e) { return false; } };
-      const DRIVE_TOKEN_KEY = 'bh_gdrive_token_v1';
-      let _silentRefreshInFlight = false;
-      function saveGoogleToken(token, expiresInSec, email) {
-        if (!token) return;
-        state.googleAccessToken = token;
-        const ttlMs = (Math.max(300, Number(expiresInSec) || 3599) - 60) * 1000;
-        try {
-          localStorage.setItem(DRIVE_TOKEN_KEY, JSON.stringify({
-            token,
-            expiresAt: Date.now() + ttlMs,
-            email: String(email || (state.data && state.data.settings && state.data.settings.accountEmail) || '')
-          }));
-        } catch (e) {}
-      }
-      function loadGoogleToken() {
-        try {
-          const raw = localStorage.getItem(DRIVE_TOKEN_KEY);
-          if (!raw) return '';
-          const obj = JSON.parse(raw);
-          if (!obj || !obj.token) return '';
-          if (obj.expiresAt && Date.now() < obj.expiresAt) return obj.token;
-          return '';
-        } catch (e) { return ''; }
-      }
-      function clearGoogleToken() {
-        state.googleAccessToken = '';
-        try { localStorage.removeItem(DRIVE_TOKEN_KEY); } catch (e) {}
-      }
-      function trySilentGoogleReconnect(onDone) {
-        if (_silentRefreshInFlight) { if (onDone) onDone(false); return; }
-        if (signedOut()) { if (onDone) onDone(false); return; }
-        const s = state.data && state.data.settings;
-        if (!s || !s.driveAuthorized || !s.googleClientId) { if (onDone) onDone(false); return; }
-        if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
-          if (onDone) onDone(false);
-          return;
-        }
-        _silentRefreshInFlight = true;
-        try {
-          const tc = window.google.accounts.oauth2.initTokenClient({
-            client_id: String(s.googleClientId).trim(),
-            scope: 'https://www.googleapis.com/auth/drive.file email profile',
-            hint: String(s.accountEmail || '').trim() || undefined,
-            error_callback: () => {
-              _silentRefreshInFlight = false;
-              if (onDone) onDone(false);
-            },
-            callback: (resp) => {
-              _silentRefreshInFlight = false;
-              if (resp && resp.access_token && !resp.error) {
-                saveGoogleToken(resp.access_token, resp.expires_in, s.accountEmail);
-                try { render(); } catch (e) {}
-                if (onDone) onDone(true);
-              } else {
-                if (onDone) onDone(false);
-              }
-            }
-          });
-          tc.requestAccessToken({ prompt: '' });
-        } catch (e) {
-          _silentRefreshInFlight = false;
-          if (onDone) onDone(false);
-        }
-      }
-
       let pinTries = 0, pinBlockedUntil = 0;
 
       function loadState() {
@@ -727,10 +654,8 @@
             if (parsed && Array.isArray(parsed.customers) && Array.isArray(parsed.cashbook)) {
               state.data = parsed;
               state.data.settings = Object.assign({}, defaults.settings, parsed.settings || {});
-              if (state.data.settings.shopName === 'Bhadraiya Electronics') state.data.settings.shopName = 'Bhadrecha Electronics';
               if (!state.data.settings.upiId || state.data.settings.upiId === 'bhadraiyaelectronics@upi') state.data.settings.upiId = defaults.settings.upiId;
-              if (!state.data.settings.upiPayeeName || state.data.settings.upiPayeeName === 'Bhadraiya Electronics') state.data.settings.upiPayeeName = state.data.settings.shopName || 'Bhadrecha Electronics';
-              if (state.data.settings.driveBackupFile === 'bhadraiya_electronics_data.json') state.data.settings.driveBackupFile = defaults.settings.driveBackupFile;
+              if (!state.data.settings.upiPayeeName || state.data.settings.upiPayeeName === 'My Shop') state.data.settings.upiPayeeName = state.data.settings.shopName || 'My Shop';
               if (!state.data.settings.googleClientId) state.data.settings.googleClientId = defaults.settings.googleClientId;
               if (!Array.isArray(state.data.wholesalers)) state.data.wholesalers = [];
               if (!state.data.settings.language) state.data.settings.language = 'en';
@@ -756,16 +681,19 @@
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
         } catch (e) {}
         const s = state.data.settings;
-        if (autoPush && s && s.autoDriveSync !== false && state.googleAccessToken) {
-          runCloudSync('push', true);
+        if (autoPush && link()) { edits++; ls('bh_dirty', '1'); linkSync(); }
+        else if (autoPush && s && s.autoDriveSync !== false) {
+          try { localStorage.setItem('bh_local_dirty', '1'); } catch (e) {}
+          scheduleDirectPush();
         }
       }
 
       // ---------- UPI & QR Helpers ----------
       function buildUpiUri(amount = 0, note = '') {
         const s = state.data.settings;
-        const pa = (s.upiId || 'bhadrechaelectronics@upi').trim();
-        const pn = (s.upiPayeeName || s.shopName || 'Bhadrecha Electronics').trim();
+        const pa = (s.upiId || '').trim();
+        const pn = (s.upiPayeeName || s.shopName || 'My Shop').trim();
+        if (!pa) return '';
         let uri = `upi://pay?pa=${encodeURIComponent(pa)}&pn=${encodeURIComponent(pn)}&cu=INR`;
         if (Number(amount) > 0) uri += `&am=${Math.round(Number(amount))}`;
         if (note) uri += `&tn=${encodeURIComponent(note)}`;
@@ -773,6 +701,7 @@
       }
 
       function renderQRInto(containerId, text, size = 168) {
+        if (!text) { const el = document.getElementById(containerId); if (el) el.textContent = 'Add your UPI ID in Settings'; return; }
         const el = document.getElementById(containerId);
         if (!el || !window.QRCode) return;
         el.innerHTML = '';
@@ -868,8 +797,8 @@
 
       function buildWhatsAppMessage(cust, stats) {
         const s = state.data.settings;
-        const upi = (s.upiId || 'bhadrechaelectronics@upi').trim();
-        const shop = (s.shopName || 'Bhadrecha Electronics').trim();
+        const upi = (s.upiId || '').trim();
+        const shop = (s.shopName || 'My Shop').trim();
         const upiLink = buildUpiUri(stats.balance, shop + ' Due');
         const custom = s.template && s.template !== DEFAULT_TEMPLATE_EN && s.template !== DEFAULT_TEMPLATE_HI;
         const fill = (tpl, soon) => tpl
@@ -882,6 +811,7 @@
         const isHi = true;
         let msg = custom ? fill(s.template, 'तुरंत / Immediate')
           : fill(DEFAULT_TEMPLATE_HI, 'तुरंत') + '\n\n----------\n\n' + fill(DEFAULT_TEMPLATE_EN, 'Immediate');
+        if (!upi) return msg.split('\n').filter((l) => !/UPI|upi|QR/.test(l)).join('\n');
         if (!msg.includes(upi)) {
           msg += `\n\nUPI ID: *${upi}*`;
         }
@@ -1021,8 +951,12 @@
       }
 
       async function findGoogleDriveBackupFile(token, fileName) {
+        const found = await findDriveFile(token, fileName);
+        return found || (fileName === 'shop_ledger_data.json' ? findDriveFile(token, 'bhadrecha_electronics_data.json') : null);
+      }
+      async function findDriveFile(token, fileName) {
         try {
-          const safeName = String(fileName || 'bhadrecha_electronics_data.json').replace(/'/g, "\'");
+          const safeName = String(fileName || 'shop_ledger_data.json').replace(/'/g, "\'");
           const q = encodeURIComponent(`name='${safeName}' and trashed=false`);
           const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=modifiedTime desc&fields=files(id,name,modifiedTime)&pageSize=5`, {
             headers: { Authorization: `Bearer ${token}` }
@@ -1042,7 +976,7 @@
           return false;
         }
         const s = state.data.settings;
-        const fileName = String(s.driveBackupFile || 'bhadrecha_electronics_data.json').trim() || 'bhadrecha_electronics_data.json';
+        const fileName = String(s.driveBackupFile || 'shop_ledger_data.json').trim() || 'shop_ledger_data.json';
         try {
           let fileId = s.googleDriveFileId || '';
           if (!fileId) {
@@ -1068,7 +1002,7 @@
                 fileId = '';
                 s.googleDriveFileId = '';
               } else if (!res.ok) {
-                const er = new Error('Drive update failed'); er.status = res.status; throw er;
+                throw new Error('Drive update failed');
               }
             }
             if (!fileId) {
@@ -1093,7 +1027,7 @@
                 },
                 body: multipart
               });
-              if (!res.ok) { const er = new Error('Drive create failed'); er.status = res.status; throw er; }
+              if (!res.ok) throw new Error('Drive create failed');
               const created = await res.json();
               s.googleDriveFileId = created.id || '';
             }
@@ -1109,7 +1043,7 @@
             const res = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`, {
               headers: { Authorization: `Bearer ${token}` }
             });
-            if (!res.ok) { const er = new Error('Drive download failed'); er.status = res.status; throw er; }
+            if (!res.ok) throw new Error('Drive download failed');
             const parsed = await res.json();
             const incoming = parsed.payload || parsed;
             if (!Array.isArray(incoming.customers) || !Array.isArray(incoming.cashbook)) {
@@ -1132,12 +1066,6 @@
             return true;
           }
         } catch (err) {
-          if (err && err.status === 401) {
-            clearGoogleToken();
-            trySilentGoogleReconnect((ok) => {
-              if (ok) syncViaGoogleDriveApi(direction, true);
-            });
-          }
           if (!silent) showToast('Google Drive sync failed. Please sign in with Google again or check your Client ID.', 'error');
           return false;
         }
@@ -1231,7 +1159,7 @@
           }
         };
         try {
-          const tokenClient = window.google.accounts.oauth2.initTokenClient({
+          const config = {
             client_id: clientId,
             scope: 'https://www.googleapis.com/auth/drive.file email profile',
             error_callback: (err) => {
@@ -1252,7 +1180,8 @@
                   showGoogleAuthError(detail ? ('Google Sign-In failed: ' + detail) : 'Google Sign-In was cancelled or failed.');
                   return;
                 }
-                saveGoogleToken(tokenResponse.access_token, tokenResponse.expires_in, state.data.settings.accountEmail);
+                state.googleAccessToken = tokenResponse.access_token;
+                keepToken(tokenResponse);
                 if (btn) {
                   const span = btn.querySelector('span');
                   if (span) span.textContent = 'Verifying account...';
@@ -1274,7 +1203,6 @@
                     if (profile.email) {
                       state.data.settings.accountEmail = profile.email;
                       state.data.settings.recoveryEmail = profile.email;
-                      saveGoogleToken(state.googleAccessToken, tokenResponse.expires_in, profile.email);
                     }
                     if (profile.name && !state.data.settings.username) {
                       state.data.settings.username = profile.name;
@@ -1283,7 +1211,7 @@
                 } catch (e) {}
 
                 if (owner && googleEmail !== owner) {
-                  clearGoogleToken();
+                  state.googleAccessToken = '';
                   resetBtn();
                   showGoogleAuthError('Use the Google account this shop was set up with: ' + owner);
                   return;
@@ -1307,8 +1235,17 @@
                 dropPreset(activeSettings);
                 const exists = hasAccount(activeSettings);
                 if (!exists && lookupFailed) {
-                  clearGoogleToken();
+                  state.googleAccessToken = '';
                   showGoogleAuthError('Could not check your Google Drive for an existing account. Please try again.');
+                  return;
+                }
+                if (exists && !resetting && signedOut()) {
+                  activeSettings.hasSignedInOnce = true;
+                  saveState(false);
+                  setSessionUnlocked(true);
+                  state.locked = false;
+                  render();
+                  showToast('Signed in with Google');
                   return;
                 }
                 state.locked = true;
@@ -1331,15 +1268,288 @@
                 }
               }
             }
-          });
-          tokenClient.requestAccessToken({ prompt: state.data.settings.driveAuthorized ? '' : 'consent', hint: state.data.settings.accountEmail || undefined });
+          };
+          const tokenClient = backend() ? config : window.google.accounts.oauth2.initTokenClient(config);
+          if (backend()) connectWithBackend((t) => tokenClient.callback(t), (err) => { resetBtn(); showGoogleAuthError('Google connection failed: ' + (err.message || err.type)); });
+          else tokenClient.requestAccessToken({ prompt: state.data.settings.driveAuthorized ? '' : 'consent', hint: state.data.settings.accountEmail || undefined });
         } catch (err) {
           showGoogleAuthError('Could not start Google Sign-In. Check that https://lokeshbhadrecha.github.io is added to your OAuth Client ID Authorized JavaScript origins.');
         }
       }
 
             // ---------- Cloud Sync & Automated Broadcast ----------
+      let _renewInFlight = false, _lastRenewTry = 0, _directSyncBusy = false, _pushTimer = null;
+      function keepToken(r) {
+        const email = (state.data && state.data.settings && state.data.settings.accountEmail) || '';
+        const until = Date.now() + Math.max(300, Number(r.expires_in) || 3600) * 1000 - 60000;
+        try { localStorage.setItem('bh_drive', JSON.stringify({ t: r.access_token, until, email })); } catch (e) {}
+      }
+      function savedDrive() { try { return JSON.parse(localStorage.getItem('bh_drive')); } catch (e) { return null; } }
+      function tokenIsFresh() {
+        const d = savedDrive();
+        return Boolean(state.googleAccessToken && d && d.t === state.googleAccessToken && Date.now() < d.until);
+      }
+      // Automatically renews the ~1-hour Google token silently before/after expiry.
+      function renewDrive(force, onDone) {
+        if (link() || signedOut()) { if (onDone) onDone(false); return; }
+        const s = state.data && state.data.settings;
+        if (!s || !s.googleClientId || (!s.driveAuthorized && !savedDrive())) { if (onDone) onDone(false); return; }
+        const d = savedDrive();
+        if (!force && d && Date.now() < (d.until - 120000)) { if (onDone) onDone(true); return; }
+        if (_renewInFlight || (Date.now() - _lastRenewTry < 15000 && !force)) { if (onDone) onDone(false); return; }
+        if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) { if (onDone) onDone(false); return; }
+        _renewInFlight = true;
+        _lastRenewTry = Date.now();
+        try {
+          window.google.accounts.oauth2.initTokenClient({
+            client_id: String(s.googleClientId).trim(),
+            scope: 'https://www.googleapis.com/auth/drive.file email profile',
+            hint: String(s.accountEmail || (d && d.email) || '').trim() || undefined,
+            error_callback: () => { _renewInFlight = false; if (onDone) onDone(false); },
+            callback: async (r) => {
+              _renewInFlight = false;
+              if (r && r.access_token && !r.error) {
+                state.googleAccessToken = r.access_token;
+                keepToken(r);
+                await liveDriveSync();
+                try { render(); } catch (e) {}
+                if (onDone) onDone(true);
+              } else {
+                if (onDone) onDone(false);
+              }
+            }
+          }).requestAccessToken({ prompt: '' });
+        } catch (e) {
+          _renewInFlight = false;
+          if (onDone) onDone(false);
+        }
+      }
+      function scheduleDirectPush() {
+        if (_pushTimer) clearTimeout(_pushTimer);
+        _pushTimer = setTimeout(() => { liveDriveSync(true); }, 1200);
+      }
+      // Two-way live sync directly with Google Drive (works with NO backend server!)
+      async function liveDriveSync(preferPush) {
+        if (link() || signedOut() || _directSyncBusy) return false;
+        const s = state.data && state.data.settings;
+        if (!s || s.autoDriveSync === false || !s.driveAuthorized) return false;
+        if (!tokenIsFresh()) {
+          renewDrive(false);
+          return false;
+        }
+        _directSyncBusy = true;
+        try {
+          const fileName = String(s.driveBackupFile || 'bhadrecha_electronics_data.json').trim() || 'bhadrecha_electronics_data.json';
+          const file = await findGoogleDriveBackupFile(state.googleAccessToken, fileName);
+          const dirty = ls('bh_local_dirty') === '1';
+          const seenMod = ls('bh_drive_mod') || '';
+          const typing = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+          const modalOpen = !document.getElementById('modal-overlay').classList.contains('hidden');
+
+          if (!file) {
+            if (dirty || preferPush || (state.data.customers.length + state.data.wholesalers.length + state.data.cashbook.length > 0)) {
+              const ok = await syncViaGoogleDriveApi('push', true);
+              if (ok && state.data.settings.googleDriveFileId) {
+                try {
+                  const meta = await driveGet(state.data.settings.googleDriveFileId + '?fields=modifiedTime');
+                  if (meta && meta.modifiedTime) ls('bh_drive_mod', meta.modifiedTime);
+                } catch (e) {}
+                ls('bh_local_dirty', null);
+              }
+            }
+          } else {
+            state.data.settings.googleDriveFileId = file.id;
+            const remoteChanged = Boolean(file.modifiedTime && file.modifiedTime !== seenMod);
+            if (remoteChanged && !dirty && !typing && !modalOpen) {
+              // Another device saved newer data -> pull immediately and re-render!
+              const ok = await syncViaGoogleDriveApi('pull', true);
+              if (ok && file.modifiedTime) ls('bh_drive_mod', file.modifiedTime);
+            } else if (remoteChanged && dirty) {
+              // Both devices edited -> compare savedAt timestamps so newer data wins
+              const json = await driveGet(file.id + '?alt=media');
+              const remote = json.payload || json;
+              if ((remote.savedAt || 0) > (state.data.savedAt || 0)) {
+                if (!typing && !modalOpen) {
+                  ls('bh_before_restore', JSON.stringify(state.data));
+                  const preservedClientId = s.googleClientId;
+                  state.data = remote;
+                  if (!Array.isArray(state.data.wholesalers)) state.data.wholesalers = [];
+                  state.data.settings = Object.assign({}, s, state.data.settings || {});
+                  if (preservedClientId) state.data.settings.googleClientId = preservedClientId;
+                  state.data.settings.googleDriveFileId = file.id;
+                  state.data.settings.driveAuthorized = true;
+                  state.data.settings.lastSyncedAt = new Date().toLocaleString('en-IN');
+                  ls(STORAGE_KEY, JSON.stringify(state.data));
+                  ls('bh_local_dirty', null);
+                  ls('bh_drive_mod', file.modifiedTime);
+                  render();
+                }
+              } else {
+                const ok = await syncViaGoogleDriveApi('push', true);
+                if (ok) {
+                  try {
+                    const meta = await driveGet(file.id + '?fields=modifiedTime');
+                    if (meta && meta.modifiedTime) ls('bh_drive_mod', meta.modifiedTime);
+                  } catch (e) {}
+                  ls('bh_local_dirty', null);
+                }
+              }
+            } else if (dirty || preferPush) {
+              const ok = await syncViaGoogleDriveApi('push', true);
+              if (ok) {
+                try {
+                  const meta = await driveGet(file.id + '?fields=modifiedTime');
+                  if (meta && meta.modifiedTime) ls('bh_drive_mod', meta.modifiedTime);
+                } catch (e) {}
+                ls('bh_local_dirty', null);
+              }
+            }
+          }
+          const lbl = document.getElementById('header-sync-label');
+          const dot = document.getElementById('header-sync-dot');
+          if (lbl && state.googleAccessToken) lbl.textContent = 'Google Drive Live';
+          if (dot && state.googleAccessToken) dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+          return true;
+        } catch (err) {
+          if (err && err.status === 401) {
+            state.googleAccessToken = '';
+            renewDrive(true);
+          }
+          return false;
+        } finally {
+          _directSyncBusy = false;
+        }
+      }
+
+      function checkPin(pin) {
+        if (Date.now() < pinBlockedUntil) { showToast('Too many wrong tries. Wait 30 seconds.', 'error'); return false; }
+        if (String(pin).trim() === String(state.data.settings.accountPin)) { pinTries = 0; return true; }
+        if (++pinTries >= 5) { pinTries = 0; pinBlockedUntil = Date.now() + 30000; }
+        showToast('Enter your correct 4-digit PIN to sign out', 'error');
+        return false;
+      }
+      async function signOut() {
+        if (state.googleAccessToken) await syncViaGoogleDriveApi('push', true);
+        try { localStorage.removeItem('bh_drive'); localStorage.removeItem('bh_local_dirty'); localStorage.removeItem('bh_drive_mod'); } catch (e) {}
+        closeModal();
+
+          state.googleAccessToken = '';
+          try { localStorage.setItem('bh_signed_out', '1'); } catch (e) {}
+          const uInp = document.getElementById('login-username'); if (uInp) uInp.value = '';
+          const pInp = document.getElementById('login-password'); if (pInp) pInp.value = '';
+          const pinInp = document.getElementById('login-pin-input'); if (pinInp) pinInp.value = '';
+          const gErr = document.getElementById('welcome-google-error'); if (gErr) gErr.classList.add('hidden');
+          const pErr = document.getElementById('login-password-error'); if (pErr) pErr.classList.add('hidden');
+          const pinErr = document.getElementById('login-pin-error'); if (pinErr) pinErr.classList.add('hidden');
+          state.locked = true;
+          state.loginMode = 'welcome';
+          renderShell();
+          showToast('Signed out');
+      }
+
+      // ---------- Permanent Drive link (Apps Script) ----------
+      const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } };
+      const backend = () => String(window.BACKEND_URL || '').replace(/\/$/, '');
+      const link = () => (backend() ? ls('bh_session') : null);
+      let linkBusy = false, edits = 0, passUntil = 0;
+      async function server(path, body) {
+        const r = await fetch(backend() + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const j = await r.json();
+        if (!r.ok) { if (j.error === 'reconnect') ls('bh_session', null); throw new Error(j.error); }
+        return j;
+      }
+      async function freshPass() {
+        if (state.googleAccessToken && Date.now() < passUntil) return;
+        const j = await server('/token', { session: link() });
+        state.googleAccessToken = j.access_token;
+        passUntil = Date.now() + (j.expires_in - 60) * 1000;
+      }
+      async function driveGet(path) {
+        const r = await fetch('https://www.googleapis.com/drive/v3/files/' + path, { headers: { Authorization: 'Bearer ' + state.googleAccessToken } });
+        if (!r.ok) { const er = new Error('Drive'); er.status = r.status; throw er; }
+        return r.json();
+      }
+      // Runs after each save and every 20 seconds.
+      async function linkSync() {
+        if (!link() || linkBusy) return;
+        linkBusy = true;
+        const label = document.getElementById('header-sync-label');
+        try {
+          await freshPass();
+          const file = await findGoogleDriveBackupFile(state.googleAccessToken, state.data.settings.driveBackupFile);
+          const seen = ls('bh_seen'), dirty = ls('bh_dirty');
+          const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || !document.getElementById('modal-overlay').classList.contains('hidden');
+          let push = !file || (dirty && file.modifiedTime === seen);
+          if (file && file.modifiedTime !== seen && !typing) {
+            const json = await driveGet(file.id + '?alt=media'), remote = json.payload || json;
+            if (!seen && (state.data.savedAt || 0) > (remote.savedAt || 0)) push = true;
+            else {
+              if (seen && dirty) { downloadFile('unsynced-copy.json', JSON.stringify(state.data), 'application/json'); showToast('Another device saved first. Your unsynced copy was downloaded.', 'error'); }
+              ls('bh_before_restore', JSON.stringify(state.data));
+              state.data = remote;
+              state.data.settings.googleDriveFileId = file.id;
+              ls(STORAGE_KEY, JSON.stringify(state.data));
+              ls('bh_dirty', null);
+              ls('bh_seen', file.modifiedTime);
+              render();
+            }
+          }
+          if (push) {
+            const sent = edits;
+            if (file) state.data.settings.googleDriveFileId = file.id;
+            if (!(await syncViaGoogleDriveApi('push', true))) throw new Error('Push');
+            ls('bh_seen', (await driveGet(state.data.settings.googleDriveFileId + '?fields=modifiedTime')).modifiedTime);
+            if (sent === edits) ls('bh_dirty', null);
+          }
+          if (label) label.textContent = 'Google Drive Live';
+        } catch (e) {
+          if (label) label.textContent = 'Drive waiting';
+        }
+        linkBusy = false;
+      }
+      // One Google consent gives the backend lasting access to this shop's own Drive.
+      function connectWithBackend(done, failed) {
+        window.google.accounts.oauth2.initCodeClient({
+          client_id: state.data.settings.googleClientId,
+          scope: 'https://www.googleapis.com/auth/drive.file email profile',
+          ux_mode: 'popup',
+          error_callback: failed,
+          callback: async (res) => {
+            try {
+              const j = await server('/exchange', { code: res.code });
+              ls('bh_session', j.session);
+              passUntil = Date.now() + (j.expires_in - 60) * 1000;
+              done({ access_token: j.access_token, expires_in: j.expires_in });
+            } catch (e) { failed({ message: e.message }); }
+          }
+        }).requestCode();
+      }
+      document.addEventListener('click', (e) => {
+        const share = e.target.closest('[data-share]');
+        if (share) shareQR(share.dataset.share);
+      });
+      const runLiveSync = () => { if (link()) linkSync(); else liveDriveSync(); };
+      window.addEventListener('online', runLiveSync);
+      window.addEventListener('focus', runLiveSync);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) runLiveSync(); });
+      setInterval(runLiveSync, 10000);
+
+      async function shareQR(id) {
+        const cust = state.data.customers.find((c) => c.id === id), st = getCustomerStats(cust);
+        const text = buildWhatsAppMessage(cust, st);
+        if (!state.data.settings.upiId) return showToast('Add your UPI ID in Settings first', 'error');
+        const box = document.getElementById('cust-qr-modal-box'), el = box.querySelector('canvas') || box.querySelector('img');
+        try {
+          const blob = await (await fetch(el.toDataURL ? el.toDataURL('image/png') : el.src)).blob();
+          const files = [new File([blob], 'upi-qr.png', { type: 'image/png' })];
+          if (navigator.canShare && navigator.canShare({ files })) return await navigator.share({ files, text });
+          downloadFile('upi-qr.png', blob, 'image/png');
+          window.open(buildWhatsAppUrl(cust, st), '_blank');
+          showToast('QR downloaded. Attach it in the WhatsApp chat.');
+        } catch (e) { if (e.name !== 'AbortError') showToast('Could not share the QR', 'error'); }
+      }
       async function runCloudSync(direction = 'push', silent = false) {
+        if (link()) return linkSync();
         if (!state.googleAccessToken) {
           if (!silent) {
             showToast('Tap "Connect Google" to sync directly with your Google Drive.', 'info');
@@ -1549,6 +1759,10 @@
 
       // ---------- Shell & Login ----------
       function syncLoginTabs() {
+        if (signedOut()) {
+          if (state.loginMode === 'pin') state.loginMode = 'welcome';
+          setTimeout(() => ['welcome-pin-shortcut', 'btn-go-pin'].forEach((i) => { const el = document.getElementById(i); if (el) el.classList.add('hidden'); }), 0);
+        }
         if (state.loginMode === 'pin' && !hasAccount(state.data.settings)) state.loginMode = 'welcome';
         const mode = state.loginMode;
         const backBtn = document.getElementById('btn-auth-back');
@@ -1569,7 +1783,7 @@
             const em = document.getElementById('gc-verified-email');
             if (em) em.textContent = gs.accountEmail || 'your Google account';
             const sn = document.getElementById('gc-shop-name');
-            if (sn && !sn.value) sn.value = gs.shopName || 'Bhadrecha Electronics';
+            if (sn && !sn.value) sn.value = gs.shopName || 'My Shop';
             const un = document.getElementById('gc-username');
             if (un) { un.value = gs.googleCredentialsConfigured ? (gs.username || '') : ''; setTimeout(() => { try { un.focus(); } catch (e) {} }, 120); }
             const pw = document.getElementById('gc-password'); if (pw) pw.value = '';
@@ -1592,7 +1806,7 @@
       function renderShell() {
         const summary = getOverallSummary();
         const s = state.data.settings;
-        const shopName = s.shopName || 'Bhadrecha Electronics';
+        const shopName = s.shopName || 'My Shop';
         const accEmail = s.accountEmail || 'Not connected';
         const username = s.username || 'Shop Owner';
 
@@ -1630,7 +1844,6 @@
         const syncDot = document.getElementById('header-sync-dot');
         const syncLabel = document.getElementById('header-sync-label');
         if (state.googleAccessToken) { syncDot.className = 'w-2 h-2 rounded-full bg-emerald-500'; syncLabel.textContent = 'Google Drive Live'; }
-        else if (state.data && state.data.settings && state.data.settings.driveAuthorized && !signedOut()) { syncDot.className = 'w-2 h-2 rounded-full bg-blue-400'; syncLabel.textContent = 'Reconnect Google'; }
         else { syncDot.className = 'w-2 h-2 rounded-full bg-amber-400'; syncLabel.textContent = 'Connect Google'; }
 
         const activeNav = state.view === 'customer_detail' ? 'customers' : state.view === 'wholesaler_detail' ? 'wholesalers' : state.view;
@@ -2491,12 +2704,12 @@
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Username</label><input type="text" name="username" value="${escapeHtml(s.username || 'Lokesh Badrecha')}" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
-                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Backup Google Drive Email</label><input type="email" name="accountEmail" value="${escapeHtml(s.accountEmail || 'lokeshbadrecha@gmail.com')}" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Username</label><input type="text" name="username" value="${escapeHtml(s.username || '')}" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Backup Google Drive Email</label><input type="email" name="accountEmail" value="${escapeHtml(s.accountEmail || '')}" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Recovery Email</label><input type="email" name="recoveryEmail" value="${escapeHtml(s.recoveryEmail || s.accountEmail || 'lokeshbadrecha@gmail.com')}" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Recovery Email</label><input type="email" name="recoveryEmail" value="${escapeHtml(s.recoveryEmail || s.accountEmail || '')}" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
                 <div><label class="block text-xs font-semibold text-slate-700 mb-1">Login Password</label><input type="password" name="accountPassword" value="${escapeHtml(s.accountPassword)}" minlength="4" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
                 <div><label class="block text-xs font-semibold text-slate-700 mb-1">4-Digit Quick PIN</label><input type="password" inputmode="numeric" name="accountPin" value="${escapeHtml(s.accountPin)}" required maxlength="4" pattern="[0-9]{4}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
                 <div><label class="block text-xs font-semibold text-slate-700 mb-1">Current password (needed to change username, password or PIN)</label><input type="password" name="currentPassword" autocomplete="current-password" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
@@ -2509,7 +2722,7 @@
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Backup JSON File Name</label>
-                  <input type="text" name="driveBackupFile" value="${escapeHtml(s.driveBackupFile || 'bhadrecha_electronics_data.json')}" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-mono" />
+                  <input type="text" name="driveBackupFile" value="${escapeHtml(s.driveBackupFile || 'shop_ledger_data.json')}" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-mono" />
                 </div>
               </div>
 
@@ -2561,7 +2774,7 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Shop UPI ID (for QR &amp; WhatsApp) *</label>
-                  <input type="text" name="upiId" value="${escapeHtml(s.upiId || 'bhadrechaelectronics@upi')}" required placeholder="yourshop@upi" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-mono" />
+                  <input type="text" name="upiId" value="${escapeHtml(s.upiId || '')}" required placeholder="yourshop@upi" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-mono" />
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Sender WhatsApp Number</label>
@@ -2606,7 +2819,7 @@
               <p class="text-xs text-slate-600">Clear sample records to start fresh or restore demo data.</p>
               <div class="flex flex-wrap gap-2 pt-1">
                 <button type="button" id="btn-clear-all" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold">Start Fresh (Empty Ledger)</button>
-                <button type="button" id="btn-reset-demo" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold">Restore Sample Data</button>
+                
               </div>
             </div>
           </div>
@@ -2635,6 +2848,7 @@
             </div>
 
             <div class="flex flex-wrap items-center justify-center gap-2">
+              <button type="button" data-share="${cust.id}" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Share QR + Message</button>
               <button type="button" id="btn-dl-cust-qr" data-cust-name="${escapeHtml(cust.name)}" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1.5">
                 <i data-lucide="download" class="w-4 h-4"></i> Download QR PNG
               </button>
@@ -2811,7 +3025,7 @@
       function exportWholesalerCSV() {
         const rows = [['Wholesaler', 'Phone', 'Date', 'Type', 'Bill No', 'Goods', 'Amount', 'Mode', 'Note']];
         state.data.wholesalers.forEach((w) => (w.records || []).forEach((r) => rows.push([w.name, w.phone || '', r.date, r.type, r.invoiceNo || '', r.item || '', r.amount || 0, r.mode || '', r.note || ''])));
-        downloadFile(`bhadrecha-wholesalers-${todayISO()}.csv`, rows.map((r) => r.map(csvCell).join(',')).join('\n'), 'text/csv;charset=utf-8');
+        downloadFile(`shop-wholesalers-${todayISO()}.csv`, rows.map((r) => r.map(csvCell).join(',')).join('\n'), 'text/csv;charset=utf-8');
         showToast('Wholesalers CSV exported');
       }
 
@@ -2832,7 +3046,7 @@
         applyLanguage();
         if (window.lucide) window.lucide.createIcons();
         if (state.view === 'dashboard') mountCashflowChart();
-        if (state.view === 'reminders') renderQRInto('shop-upi-qr-box', buildUpiUri(0, 'Bhadrecha Electronics Payment'), 140);
+        if (state.view === 'reminders') renderQRInto('shop-upi-qr-box', buildUpiUri(0, 'My Shop Payment'), 140);
       }
 
       // ---------- Events ----------
@@ -2852,20 +3066,13 @@
           renderShell();
           return;
         }
-        if (e.target.closest('#btn-inapp-signout') || e.target.closest('#btn-inapp-signout-sidebar') || e.target.closest('#btn-pin-signout')) {
-          setSessionUnlocked(false);
-          clearGoogleToken();
-          try { localStorage.setItem('bh_signed_out', '1'); } catch (e) {}
-          const uInp = document.getElementById('login-username'); if (uInp) uInp.value = '';
-          const pInp = document.getElementById('login-password'); if (pInp) pInp.value = '';
-          const pinInp = document.getElementById('login-pin-input'); if (pinInp) pinInp.value = '';
-          const gErr = document.getElementById('welcome-google-error'); if (gErr) gErr.classList.add('hidden');
-          const pErr = document.getElementById('login-password-error'); if (pErr) pErr.classList.add('hidden');
-          const pinErr = document.getElementById('login-pin-error'); if (pinErr) pinErr.classList.add('hidden');
-          state.locked = true;
-          state.loginMode = 'welcome';
-          renderShell();
-          showToast('Signed out');
+        if (e.target.closest('#btn-inapp-signout') || e.target.closest('#btn-inapp-signout-sidebar')) {
+          openModal('Sign Out', '<form id="logout-pin-form" class="space-y-3"><label class="block text-sm">Enter your 4-digit PIN to sign out<input type="password" name="pin" inputmode="numeric" maxlength="4" required class="w-full px-3 py-2 mt-1 rounded-xl border border-slate-200"></label><button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold">Sign Out</button></form>');
+          return;
+        }
+        if (e.target.closest('#btn-pin-signout')) {
+          if (!checkPin(document.getElementById('login-pin-input').value)) return;
+          signOut();
           return;
         }
         if (e.target.closest('#btn-go-recovery')) {
@@ -2905,7 +3112,7 @@
         if (e.target.closest('#btn-verify-sender')) { openVerifySenderModal(); return; }
         if (e.target.closest('#btn-send-all-wa')) { triggerAutomatedBroadcast(); return; }
         if (e.target.closest('#btn-copy-shop-upi') || e.target.closest('#btn-copy-modal-upi')) { copyText(state.data.settings.upiId || ''); return; }
-        if (e.target.closest('#btn-dl-shop-qr')) { downloadQRFromContainer('shop-upi-qr-box', 'bhadrecha-electronics-upi-qr.png'); return; }
+        if (e.target.closest('#btn-dl-shop-qr')) { downloadQRFromContainer('shop-upi-qr-box', 'shop-upi-qr.png'); return; }
         if (e.target.closest('#btn-dl-bulk-qr')) { downloadQRFromContainer('bulk-qr-container', 'customer-due-upi-qr.png'); return; }
         const dlCustBtn = e.target.closest('#btn-dl-cust-qr');
         if (dlCustBtn) { downloadQRFromContainer('cust-qr-modal-box', `upi-qr-${(dlCustBtn.dataset.custName || 'customer').replace(/\s+/g, '-').toLowerCase()}.png`); return; }
@@ -2979,16 +3186,16 @@
         if (e.target.closest('#modal-close') || e.target.closest('#btn-cancel-modal') || e.target.id === 'modal-overlay') { closeModal(); return; }
         if (e.target.closest('#btn-print-statement')) { window.print(); return; }
         if (e.target.closest('#btn-reset-month-status')) { state.data.customers.forEach((c) => { c.lastNotifiedMonth = ''; c.lastNotifiedAt = ''; }); saveState(); render(); showToast('Monthly statuses reset'); return; }
-        if (e.target.closest('#btn-export-json')) { downloadFile(state.data.settings.driveBackupFile || `bhadrecha-backup-${todayISO()}.json`, JSON.stringify(state.data, null, 2), 'application/json'); showToast('JSON backup downloaded'); return; }
+        if (e.target.closest('#btn-export-json')) { downloadFile(state.data.settings.driveBackupFile || `shop-backup-${todayISO()}.json`, JSON.stringify(state.data, null, 2), 'application/json'); showToast('JSON backup downloaded'); return; }
         if (e.target.closest('#btn-export-cust-csv')) {
           const rows = [['Name', 'Phone', 'Address', 'Total Credit', 'Total Paid', 'Pending Due', 'Deadline', 'Status']];
           state.data.customers.forEach((c) => { const st = getCustomerStats(c); rows.push([c.name, c.phone, c.address || '', st.totalCredit, st.totalPaid, st.balance, c.deadline || '', st.status]); });
-          downloadFile(`bhadrecha-customers-${todayISO()}.csv`, rows.map((r) => r.map(csvCell).join(',')).join('\n'), 'text/csv;charset=utf-8'); showToast('Customers CSV exported'); return;
+          downloadFile(`shop-customers-${todayISO()}.csv`, rows.map((r) => r.map(csvCell).join(',')).join('\n'), 'text/csv;charset=utf-8'); showToast('Customers CSV exported'); return;
         }
         if (e.target.closest('#btn-export-cash-csv')) {
           const rows = [['Date', 'Flow', 'Status', 'Customer', 'Category', 'Mode', 'Amount', 'Note']];
           state.data.cashbook.forEach((en) => rows.push([en.date, en.type === 'in' ? 'Incoming' : 'Outgoing', en.status || 'paid', en.customerName || '', en.category, en.mode, en.amount, en.note || '']));
-          downloadFile(`bhadrecha-cashbook-${todayISO()}.csv`, rows.map((r) => r.map(csvCell).join(',')).join('\n'), 'text/csv;charset=utf-8'); showToast('Cashbook CSV exported'); return;
+          downloadFile(`shop-cashbook-${todayISO()}.csv`, rows.map((r) => r.map(csvCell).join(',')).join('\n'), 'text/csv;charset=utf-8'); showToast('Cashbook CSV exported'); return;
         }
         if (e.target.closest('#btn-export-wh-csv') || e.target.closest('#btn-export-wh-csv-settings')) { exportWholesalerCSV(); return; }
         if (e.target.closest('#btn-clear-all')) {
@@ -3038,6 +3245,10 @@
       document.addEventListener('submit', (e) => {
         e.preventDefault();
         try {
+        if (e.target.getAttribute('id') === 'logout-pin-form') {
+          if (checkPin(new FormData(e.target).get('pin'))) signOut();
+          return;
+        }
         if (e.target.getAttribute('id') === 'login-password-form') {
           e.preventDefault();
           const fd = new FormData(e.target), s = state.data.settings;
@@ -3348,14 +3559,14 @@
           if (nu.length < 3 || np.length < 4 || !/^\d{4}$/.test(nn)) { showToast('Username needs 3+ characters, password 4+, PIN exactly 4 digits', 'error'); return; }
           if (hasAccount(s) && (nu !== s.username || np !== s.accountPassword || nn !== s.accountPin) && String(fd.get('currentPassword') || '').trim() !== s.accountPassword) { showToast('Enter your current password to change login details', 'error'); return; }
           s.username = nu;
-          s.accountEmail = String(fd.get('accountEmail') || 'lokeshbadrecha@gmail.com').trim();
+          s.accountEmail = String(fd.get('accountEmail') || '').trim();
           s.recoveryEmail = String(fd.get('recoveryEmail') || s.accountEmail).trim();
           s.accountPassword = np;
           s.accountPin = nn;
           s.pinConfigured = /^\d{4}$/.test(s.accountPin);
           s.googleCredentialsConfigured = Boolean(s.username && s.accountPassword && s.pinConfigured);
           s.driveFolderLink = String(fd.get('driveFolderLink') || '').trim();
-          s.driveBackupFile = String(fd.get('driveBackupFile') || 'bhadrecha_electronics_data.json').trim();
+          s.driveBackupFile = String(fd.get('driveBackupFile') || 'shop_ledger_data.json').trim();
           s.googleClientId = String(fd.get('googleClientId') || '').trim();
           s.autoDriveSync = fd.get('autoDriveSync') === 'on';
           s.requireLogin = fd.get('requireLogin') === 'on';
@@ -3365,11 +3576,11 @@
         if (e.target.getAttribute('id') === 'settings-form') {
           e.preventDefault();
           const fd = new FormData(e.target), s = state.data.settings;
-          s.shopName = String(fd.get('shopName') || 'Bhadrecha Electronics').trim();
+          s.shopName = String(fd.get('shopName') || 'My Shop').trim();
           s.upiPayeeName = String(fd.get('upiPayeeName') || s.shopName).trim();
           s.businessCategory = String(fd.get('businessCategory') || '').trim();
           s.shopAddress = String(fd.get('shopAddress') || '').trim();
-          s.upiId = String(fd.get('upiId') || 'bhadrechaelectronics@upi').trim();
+          s.upiId = String(fd.get('upiId') || '').trim();
           const newSender = String(fd.get('senderWhatsApp') || '').replace(/\D/g, '');
           if (newSender !== s.senderWhatsApp) { s.senderWhatsApp = newSender; s.senderVerified = newSender.length >= 10; }
           s.countryCode = String(fd.get('countryCode') || '91').replace(/\D/g, '') || '91';
@@ -3539,26 +3750,31 @@ Updated|अपडेट हुआ`.split('\n').map((l) => l.split('|')));
       }
 
       // ---------- Init ----------
+      document.addEventListener('click', (e) => { if (!e.target.closest('#btn-google-signin, #btn-settings-google-connect, #btn-recovery-google')) renewDrive(); }, true);
       new MutationObserver(translatePage).observe(document.body, { childList: true, subtree: true });
       loadState();
-      if (!signedOut()) {
-        const savedTok = loadGoogleToken();
-        if (savedTok) {
-          state.googleAccessToken = savedTok;
+      setTimeout(linkSync, 500);
+      const kept = savedDrive();
+      if (!signedOut() && kept && Date.now() < kept.until) {
+        state.googleAccessToken = kept.t;
+      }
+      render();
+      if (!link() && !signedOut()) {
+        if (state.googleAccessToken) {
+          liveDriveSync();
         } else if (state.data && state.data.settings && state.data.settings.driveAuthorized) {
-          let tries = 0;
-          const waitGsi = setInterval(() => {
-            tries++;
+          let gTries = 0;
+          const waitG = setInterval(() => {
+            gTries++;
             if (window.google && window.google.accounts && window.google.accounts.oauth2) {
-              clearInterval(waitGsi);
-              trySilentGoogleReconnect();
-            } else if (tries >= 20) {
-              clearInterval(waitGsi);
+              clearInterval(waitG);
+              renewDrive(true);
+            } else if (gTries >= 25) {
+              clearInterval(waitG);
             }
           }, 300);
         }
       }
-      render();
     })();
   </script>
 </body>
