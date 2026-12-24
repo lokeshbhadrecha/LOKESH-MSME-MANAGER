@@ -46,13 +46,16 @@
             <p id="login-shop-sub" class="text-xs text-slate-500 truncate">Windows PC &amp; Android Business Ledger</p>
           </div>
         </div>
-        <button type="button" id="btn-auth-back" class="hidden shrink-0 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">← Back</button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="btn-lang-toggle-auth" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-bold text-slate-700">हिन्दी</button>
+          <button type="button" id="btn-auth-back" class="hidden px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">← Back</button>
+        </div>
       </div>
 
       <!-- Mode 1: First-Launch Welcome Choice -->
       <div id="auth-welcome-view" class="space-y-4 pt-1">
         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
-          <p class="text-sm font-bold text-slate-900">Welcome! Sign in to your business ledger</p>
+          <p class="text-sm font-bold text-slate-900" data-i18n="welcome_title">Welcome! Sign in to your business ledger</p>
           <p class="text-xs text-slate-600 leading-relaxed">Use <strong>Continue with Google</strong> to create or sync your account automatically across devices using your private Google Drive—or sign in with your Username &amp; Password on any PC.</p>
         </div>
 
@@ -64,7 +67,7 @@
               <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
               <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
             </svg>
-            <span>Continue with Google</span>
+            <span data-i18n="btn_google">Continue with Google</span>
           </button>
           <p id="welcome-google-note" class="text-[11px] text-emerald-700 font-medium text-center">Automatic Google Drive backup &amp; multi-device sync</p>
           <p id="welcome-google-error" class="hidden text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 text-center leading-relaxed"></p>
@@ -77,7 +80,7 @@
 
           <button type="button" id="btn-go-signin" class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow-sm transition-colors flex items-center justify-center gap-2">
             <i data-lucide="log-in" class="w-4 h-4"></i>
-            <span>Sign In with Username &amp; Password</span>
+            <span data-i18n="btn_signin_up">Sign In with Username &amp; Password</span>
           </button>
         </div>
 
@@ -240,11 +243,11 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">App Username *</label>
-            <input type="text" name="username" id="gc-username" required placeholder="e.g. Lokesh Badrecha" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" />
+            <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="gc_user">Create Username *</label>
+            <input type="text" name="username" id="gc-username" required minlength="3" placeholder="Choose a unique username" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">App Password *</label>
+            <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="gc_pass">Create Password *</label>
             <input type="password" name="password" id="gc-password" required minlength="4" placeholder="Min 4 characters" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" />
           </div>
         </div>
@@ -268,7 +271,7 @@
       </form>
 
       <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-        <span class="truncate">Drive: <strong id="login-sync-email" class="text-slate-700">lokeshbadrecha@gmail.com</strong></span>
+        <span class="truncate">Drive: <strong id="login-sync-email" class="text-slate-700">Not connected</strong></span>
         <span class="shrink-0 ml-2">PC + Android Ready</span>
       </div>
     </div>
@@ -290,34 +293,34 @@
       <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
         <button type="button" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors">
           <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
-          <span>Overview</span>
+          <span data-i18n="nav_overview">Overview</span>
         </button>
         <button type="button" data-nav="customers" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors">
           <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
-          <span>Customer Accounts</span>
+          <span data-i18n="nav_customers">Customer Accounts</span>
           <span id="nav-due-count" class="ml-auto text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
         </button>
         <button type="button" data-nav="wholesalers" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors">
           <i data-lucide="truck" class="w-4 h-4 shrink-0"></i>
-          <span>Wholesalers</span>
+          <span data-i18n="nav_wholesalers">Wholesalers</span>
           <span id="nav-wholesaler-due-count" class="ml-auto text-xs px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 font-semibold">0</span>
         </button>
         <button type="button" data-nav="deadlines" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors">
           <i data-lucide="bell-ring" class="w-4 h-4 shrink-0"></i>
-          <span>Deadlines &amp; Alerts</span>
+          <span data-i18n="nav_deadlines">Deadlines &amp; Alerts</span>
           <span id="nav-overdue-count" class="ml-auto text-xs px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 font-semibold">0</span>
         </button>
         <button type="button" data-nav="reminders" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors">
           <i data-lucide="message-circle" class="w-4 h-4 shrink-0"></i>
-          <span>Month-End WhatsApp</span>
+          <span data-i18n="nav_whatsapp">Month-End WhatsApp</span>
         </button>
         <button type="button" data-nav="cashbook" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors">
           <i data-lucide="indian-rupee" class="w-4 h-4 shrink-0"></i>
-          <span>Daily Cashbook</span>
+          <span data-i18n="nav_cashbook">Daily Cashbook</span>
         </button>
         <button type="button" data-nav="settings" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors">
           <i data-lucide="cloud" class="w-4 h-4 shrink-0"></i>
-          <span>Cloud Sync &amp; Settings</span>
+          <span data-i18n="nav_settings">Cloud Sync &amp; Settings</span>
         </button>
       </nav>
 
@@ -391,23 +394,23 @@
       <div class="grid grid-cols-5 gap-1">
         <button type="button" data-nav="dashboard" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-[11px] font-medium">
           <i data-lucide="layout-dashboard" class="w-5 h-5 mb-0.5"></i>
-          <span>Home</span>
+          <span data-i18n="mob_home">Home</span>
         </button>
         <button type="button" data-nav="customers" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-[11px] font-medium">
           <i data-lucide="users" class="w-5 h-5 mb-0.5"></i>
-          <span>Customers</span>
+          <span data-i18n="mob_customers">Customers</span>
         </button>
         <button type="button" data-nav="wholesalers" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-[11px] font-medium">
           <i data-lucide="truck" class="w-5 h-5 mb-0.5"></i>
-          <span>Wholesalers</span>
+          <span data-i18n="mob_wholesalers">Wholesalers</span>
         </button>
         <button type="button" data-nav="reminders" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-[11px] font-medium">
           <i data-lucide="message-circle" class="w-5 h-5 mb-0.5"></i>
-          <span>WhatsApp</span>
+          <span data-i18n="mob_whatsapp">WhatsApp</span>
         </button>
         <button type="button" data-nav="cashbook" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-[11px] font-medium">
           <i data-lucide="indian-rupee" class="w-5 h-5 mb-0.5"></i>
-          <span>Cashbook</span>
+          <span data-i18n="mob_cashbook">Cashbook</span>
         </button>
       </div>
     </nav>
@@ -511,30 +514,69 @@
         ];
       }
 
+      const DEFAULT_TEMPLATE_EN = 'Namaste {customer} ji,\n\nThis is a polite payment reminder from *{shop}*.\nPending Due Amount: *{amount}* (Due Date: {deadline}).\n\nPay instantly via UPI ID: *{upi}*\nTap to pay directly (GPay / PhonePe / Paytm):\n{upi_link}\n\n(You can also scan the attached UPI QR code to pay instantly.)\n\nThank you!';
+      const DEFAULT_TEMPLATE_HI = 'नमस्ते {customer} जी,\n\n*{shop}* की ओर से भुगतान अनुस्मारक।\nआपकी बकाया राशि: *{amount}* (अंतिम तिथि: {deadline})।\n\nतुरंत भुगतान करें — UPI ID: *{upi}*\nसीधे पेमेंट करने के लिए लिंक पर टैप करें (GPay / PhonePe / Paytm):\n{upi_link}\n\n(आप साथ भेजे गए UPI QR कोड को स्कैन करके भी तुरंत भुगतान कर सकते हैं।)\n\nधन्यवाद!';
+
+      function buildDemoRecords() {
+        const c1 = 'cust_ramesh', c2 = 'cust_sunita', c3 = 'cust_vikram';
+        return {
+          customers: [
+            {
+              id: c1, name: 'Ramesh Verma', phone: '9876500001', address: 'Main Bazaar', deadline: offsetDate(-12),
+              notes: 'Sample customer', lastNotifiedMonth: '', lastNotifiedAt: '',
+              transactions: [
+                { id: 't1', date: offsetDate(-35), type: 'credit', amount: 18500, item: 'Inverter + Battery', mode: 'Credit', note: 'Sample' },
+                { id: 't2', date: offsetDate(-18), type: 'payment', amount: 6000, item: 'Part Payment', mode: 'UPI', note: 'Sample' }
+              ]
+            },
+            {
+              id: c2, name: 'Sunita Devi', phone: '9876500002', address: 'Model Town', deadline: offsetDate(3),
+              notes: 'Sample customer', lastNotifiedMonth: '', lastNotifiedAt: '',
+              transactions: [
+                { id: 't3', date: offsetDate(-20), type: 'credit', amount: 14500, item: 'Smart LED TV', mode: 'Credit', note: 'Sample' },
+                { id: 't4', date: offsetDate(-10), type: 'payment', amount: 8000, item: 'Down Payment', mode: 'Cash', note: 'Sample' }
+              ]
+            },
+            {
+              id: c3, name: 'Vikram Singh', phone: '', address: 'Sector 4', deadline: offsetDate(10),
+              notes: 'No WhatsApp sample', lastNotifiedMonth: '', lastNotifiedAt: '',
+              transactions: [
+                { id: 't5', date: offsetDate(-8), type: 'credit', amount: 4500, item: 'Ceiling Fans', mode: 'Credit', note: 'Sample' }
+              ]
+            }
+          ],
+          wholesalers: buildSeedWholesalers(),
+          cashbook: [
+            { id: 'cb1', date: todayISO(), type: 'in', status: 'paid', customerId: '', customerName: '', amount: 5200, category: 'Cash Sales', mode: 'Cash', note: 'Sample counter sale' },
+            { id: 'cb2', date: todayISO(), type: 'out', status: 'paid', customerId: '', customerName: '', amount: 1500, category: 'Shop Expense', mode: 'UPI', note: 'Sample expense' }
+          ]
+        };
+      }
+
       function buildSeedData() {
-        const c1 = 'cust_ramesh', c2 = 'cust_sunita', c3 = 'cust_vikram', c4 = 'cust_anita', c5 = 'cust_sandeep';
         return {
           settings: {
+            language: 'en',
             shopName: 'Bhadrecha Electronics',
             businessCategory: 'Electronics & Home Appliances',
-            shopAddress: 'Main Bazaar, Haryana',
-            shopPhone: '9876500000',
+            shopAddress: '',
+            shopPhone: '',
             countryCode: '91',
             reminderDay: 28,
             upiId: 'bhadrechaelectronics@upi',
             upiPayeeName: 'Bhadrecha Electronics',
-            senderWhatsApp: '9876500000',
-            senderVerified: true,
+            senderWhatsApp: '',
+            senderVerified: false,
             waWebhookUrl: '',
-            template: 'Namaste {customer} ji,\n\nThis is a polite month-end reminder from *{shop}*.\nYour pending due balance is *{amount}* (Due Date: {deadline}).\n\nPay easily via UPI ID: *{upi}*\n(Scan the attached UPI QR code to pay instantly)\n\nThank you!',
-            username: 'Lokesh Badrecha',
-            accountEmail: 'lokeshbadrecha@gmail.com',
-            recoveryEmail: 'lokeshbadrecha@gmail.com',
-            accountPassword: '12121212',
-            accountPin: '1234',
-            pinConfigured: true,
+            template: DEFAULT_TEMPLATE_EN,
+            username: '',
+            accountEmail: '',
+            recoveryEmail: '',
+            accountPassword: '',
+            accountPin: '',
+            pinConfigured: false,
             hasSignedInOnce: false,
-            driveAuthorized: true,
+            driveAuthorized: false,
             requireLogin: true,
             driveFolderLink: '',
             driveBackupFile: 'bhadrecha_electronics_data.json',
@@ -544,69 +586,13 @@
             autoDriveSync: true,
             lastSyncedAt: ''
           },
-          customers: [
-            {
-              id: c1, name: 'Ramesh Verma', phone: '9876500001', address: 'Main Bazaar, Shop No. 14', deadline: offsetDate(-18),
-              notes: 'Regular customer — inverter & stabilizer purchases', lastNotifiedMonth: '', lastNotifiedAt: '',
-              transactions: [
-                { id: 't1', date: offsetDate(-48), type: 'credit', amount: 18500, item: 'Luminous 150Ah Inverter + Battery', mode: 'Credit', note: 'Bill #BE-1042' },
-                { id: 't2', date: offsetDate(-25), type: 'payment', amount: 6000, item: 'Part Payment', mode: 'UPI', note: 'Received via PhonePe' }
-              ]
-            },
-            {
-              id: c2, name: 'Sunita Devi', phone: '9876500002', address: 'Model Town, Gali No. 3', deadline: offsetDate(-7),
-              notes: 'LED TV balance installment', lastNotifiedMonth: '', lastNotifiedAt: '',
-              transactions: [
-                { id: 't3', date: offsetDate(-34), type: 'credit', amount: 24500, item: '43" Full HD Smart LED TV', mode: 'Credit', note: 'Bill #BE-1068' },
-                { id: 't4', date: offsetDate(-20), type: 'payment', amount: 15000, item: 'Down Payment + 1st Part', mode: 'Cash', note: 'Paid at counter' },
-                { id: 't5', date: offsetDate(-10), type: 'payment', amount: 3000, item: 'Installment', mode: 'UPI', note: 'GPay' }
-              ]
-            },
-            {
-              id: c3, name: 'Vikram Singh', phone: '9876500003', address: 'Sector 4, Near Bus Stand', deadline: offsetDate(2),
-              notes: 'Electrician contractor — bulk fans & wiring', lastNotifiedMonth: '', lastNotifiedAt: '',
-              transactions: [
-                { id: 't6', date: offsetDate(-14), type: 'credit', amount: 9400, item: '4x Orient Ceiling Fans + LED Bulbs', mode: 'Credit', note: 'Site supply' },
-                { id: 't7', date: offsetDate(-5), type: 'credit', amount: 2100, item: 'Havells MCB Box & Wire Coil', mode: 'Credit', note: 'Added to account' },
-                { id: 't8', date: offsetDate(-2), type: 'payment', amount: 4000, item: 'Part Payment', mode: 'Cash', note: 'Counter receipt' }
-              ]
-            },
-            {
-              id: c4, name: 'Anita Sharma', phone: '9876500004', address: 'Subhash Nagar', deadline: offsetDate(9),
-              notes: 'Kitchen appliances', lastNotifiedMonth: currentMonthKey(), lastNotifiedAt: offsetDate(-1),
-              transactions: [
-                { id: 't9', date: offsetDate(-11), type: 'credit', amount: 4800, item: 'Bajaj 750W Mixer Grinder + Iron', mode: 'Credit', note: 'Bill #BE-1105' },
-                { id: 't10', date: offsetDate(-3), type: 'payment', amount: 2000, item: 'Advance', mode: 'UPI', note: '' }
-              ]
-            },
-            {
-              id: c5, name: 'Sandeep Kumar', phone: '9876500005', address: 'Old Sabzi Mandi Road', deadline: offsetDate(-3),
-              notes: 'Cleared previous cooler balance', lastNotifiedMonth: '', lastNotifiedAt: '',
-              transactions: [
-                { id: 't11', date: offsetDate(-22), type: 'credit', amount: 7200, item: 'Symphony Air Cooler', mode: 'Credit', note: 'Bill #BE-1081' },
-                { id: 't12', date: offsetDate(-1), type: 'payment', amount: 7200, item: 'Full Settlement', mode: 'Cash', note: 'Account settled' }
-              ]
-            }
-          ],
-          wholesalers: buildSeedWholesalers(),
-          cashbook: [
-            { id: 'cb1', date: todayISO(), type: 'in', status: 'paid', customerId: '', customerName: '', amount: 6450, category: 'Cash Sales', mode: 'Cash', note: 'Counter sales — stabilizers, LED bulbs & extension boards' },
-            { id: 'cb2', date: todayISO(), type: 'in', status: 'paid', customerId: '', customerName: '', amount: 3200, category: 'UPI Sales', mode: 'UPI', note: 'Room heater & electric kettle' },
-            { id: 'cb3', date: todayISO(), type: 'out', status: 'paid', customerId: '', customerName: '', amount: 2500, category: 'Supplier Payment', mode: 'Bank', note: 'Shree Balaji Distributors part payment' },
-            { id: 'cb4', date: todayISO(), type: 'out', status: 'paid', customerId: '', customerName: '', amount: 350, category: 'Shop Expense', mode: 'Cash', note: 'Packaging & tea/misc' },
-            { id: 'cb5', date: offsetDate(-1), type: 'in', status: 'paid', customerId: c5, customerName: 'Sandeep Kumar', amount: 7200, category: 'Due Collection', mode: 'Cash', note: 'Full Settlement' },
-            { id: 'cb6', date: offsetDate(-1), type: 'in', status: 'paid', customerId: '', customerName: '', amount: 4800, category: 'Cash Sales', mode: 'UPI', note: 'Ceiling fan & mixer sale' },
-            { id: 'cb7', date: offsetDate(-1), type: 'out', status: 'paid', customerId: '', customerName: '', amount: 5500, category: 'Supplier Payment', mode: 'Bank', note: 'LED stock restock' },
-            { id: 'cb8', date: offsetDate(-2), type: 'in', status: 'paid', customerId: c3, customerName: 'Vikram Singh', amount: 4000, category: 'Due Collection', mode: 'Cash', note: 'Part Payment' },
-            { id: 'cb9', date: offsetDate(-2), type: 'out', status: 'paid', customerId: '', customerName: '', amount: 1800, category: 'Shop Expense', mode: 'UPI', note: 'Shop electricity bill' },
-            { id: 'cb10', date: offsetDate(-3), type: 'in', status: 'paid', customerId: '', customerName: '', amount: 5900, category: 'Cash Sales', mode: 'Cash', note: 'Daily counter sales' },
-            { id: 'cb11', date: offsetDate(-4), type: 'in', status: 'paid', customerId: '', customerName: '', amount: 8100, category: 'UPI Sales', mode: 'UPI', note: 'Inverter service & accessories' },
-            { id: 'cb12', date: offsetDate(-4), type: 'out', status: 'paid', customerId: '', customerName: '', amount: 4200, category: 'Supplier Payment', mode: 'Bank', note: 'Cable & switches stock' }
-          ]
+          customers: [],
+          wholesalers: [],
+          cashbook: []
         };
       }
 
-      // ---------- State ----------
+            // ---------- State ----------
       let state = {
         data: null,
         locked: true,
@@ -653,7 +639,8 @@
               if (!state.data.settings.upiPayeeName || state.data.settings.upiPayeeName === 'Bhadraiya Electronics') state.data.settings.upiPayeeName = state.data.settings.shopName || 'Bhadrecha Electronics';
               if (state.data.settings.driveBackupFile === 'bhadraiya_electronics_data.json') state.data.settings.driveBackupFile = defaults.settings.driveBackupFile;
               if (!state.data.settings.googleClientId) state.data.settings.googleClientId = defaults.settings.googleClientId;
-              if (!Array.isArray(state.data.wholesalers)) state.data.wholesalers = buildSeedWholesalers();
+              if (!Array.isArray(state.data.wholesalers)) state.data.wholesalers = [];
+              if (!state.data.settings.language) state.data.settings.language = 'en';
               state.data.cashbook = state.data.cashbook.map((e) => Object.assign({ status: 'paid', customerId: '', customerName: '' }, e));
               state.locked = state.data.settings.requireLogin !== false && !isSessionUnlocked();
               if (state.data.settings.hasSignedInOnce && state.data.settings.pinConfigured) {
@@ -786,14 +773,27 @@
 
       function buildWhatsAppMessage(cust, stats) {
         const s = state.data.settings;
-        const tpl = s.template || 'Namaste {customer}, your pending due at {shop} is {amount}. UPI ID: {upi}';
-        const base = tpl
+        const upi = (s.upiId || 'bhadrechaelectronics@upi').trim();
+        const shop = (s.shopName || 'Bhadrecha Electronics').trim();
+        const upiLink = buildUpiUri(stats.balance, shop + ' Due');
+        const isHi = s.language === 'hi';
+        const tpl = s.template || (isHi ? DEFAULT_TEMPLATE_HI : DEFAULT_TEMPLATE_EN);
+        let msg = tpl
           .replace(/\{customer\}/g, cust.name)
           .replace(/\{amount\}/g, formatINR(stats.balance))
-          .replace(/\{deadline\}/g, cust.deadline ? formatDate(cust.deadline) : 'Immediate')
-          .replace(/\{shop\}/g, s.shopName || 'Bhadrecha Electronics')
-          .replace(/\{upi\}/g, s.upiId || 'bhadrechaelectronics@upi');
-        return base.includes(s.upiId || '') ? base : `${base}\n\nPay via UPI ID: ${s.upiId || 'bhadrechaelectronics@upi'}`;
+          .replace(/\{deadline\}/g, cust.deadline ? formatDate(cust.deadline) : (isHi ? 'तुरंत' : 'Immediate'))
+          .replace(/\{shop\}/g, shop)
+          .replace(/\{upi\}/g, upi)
+          .replace(/\{upi_link\}/g, upiLink);
+        if (!msg.includes(upi)) {
+          msg += `\n\nUPI ID: *${upi}*`;
+        }
+        if (!msg.includes('upi://pay')) {
+          msg += isHi
+            ? `\nसीधे भुगतान लिंक (GPay / PhonePe / Paytm):\n${upiLink}`
+            : `\nDirect UPI Payment Link (GPay / PhonePe / Paytm):\n${upiLink}`;
+        }
+        return msg;
       }
 
       function hasWhatsApp(cust) {
@@ -1164,7 +1164,7 @@
                       state.data.settings.accountEmail = profile.email;
                       state.data.settings.recoveryEmail = profile.email;
                     }
-                    if (profile.name && (!state.data.settings.username || state.data.settings.username === 'Lokesh Badrecha')) {
+                    if (profile.name && !state.data.settings.username) {
                       state.data.settings.username = profile.name;
                     }
                   }
@@ -1356,6 +1356,79 @@
         return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Paid in Full</span>`;
       }
 
+      // ---------- Bilingual (English / हिन्दी) Support ----------
+      const I18N = {
+        en: {
+          nav_overview: 'Overview',
+          nav_customers: 'Customer Accounts',
+          nav_wholesalers: 'Wholesalers',
+          mob_wholesalers: 'Wholesalers',
+          nav_deadlines: 'Deadlines & Alerts',
+          nav_whatsapp: 'Month-End WhatsApp',
+          nav_cashbook: 'Daily Cashbook',
+          nav_settings: 'Cloud Sync & Settings',
+          mob_home: 'Home',
+          mob_customers: 'Customers',
+          mob_whatsapp: 'WhatsApp',
+          mob_cashbook: 'Cashbook',
+          welcome_title: 'Welcome! Sign in to your business ledger',
+          btn_google: 'Continue with Google',
+          btn_signin_up: 'Sign In with Username & Password',
+          gc_user: 'Create Username *',
+          gc_pass: 'Create Password *',
+          lang_title: 'Language / भाषा',
+          lang_sub: 'Switch app & WhatsApp reminders between English and Hindi',
+          toggle_btn: 'हिन्दी'
+        },
+        hi: {
+          nav_overview: 'ओवरव्यू',
+          nav_customers: 'ग्राहक खाते',
+          nav_wholesalers: 'थोक विक्रेता',
+          mob_wholesalers: 'थोक',
+          nav_deadlines: 'बकाया व अलर्ट',
+          nav_whatsapp: 'व्हाट्सऐप व UPI QR',
+          nav_cashbook: 'दैनिक कैशबुक',
+          nav_settings: 'क्लाउड सिंक व सेटिंग्स',
+          mob_home: 'होम',
+          mob_customers: 'ग्राहक',
+          mob_whatsapp: 'व्हाट्सऐप',
+          mob_cashbook: 'कैशबुक',
+          welcome_title: 'स्वागत है! अपने बिज़नेस खाते में लॉग इन करें',
+          btn_google: 'Google से जारी रखें',
+          btn_signin_up: 'यूज़रनेम और पासवर्ड से लॉग इन करें',
+          gc_user: 'नया यूज़रनेम बनाएं *',
+          gc_pass: 'नया पासवर्ड बनाएं *',
+          lang_title: 'भाषा / Language',
+          lang_sub: 'ऐप और व्हाट्सऐप रिमाइंडर को हिन्दी या अंग्रेज़ी में बदलें',
+          toggle_btn: 'English'
+        }
+      };
+
+      function applyLanguage() {
+        const lang = (state.data && state.data.settings && state.data.settings.language === 'hi') ? 'hi' : 'en';
+        const dict = I18N[lang];
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const k = el.getAttribute('data-i18n');
+          if (dict[k]) el.textContent = dict[k];
+        });
+        const authLangBtn = document.getElementById('btn-lang-toggle-auth');
+        if (authLangBtn) authLangBtn.textContent = dict.toggle_btn;
+      }
+
+      function setLanguage(lang) {
+        const next = lang === 'hi' ? 'hi' : 'en';
+        const s = state.data.settings;
+        const prev = s.language || 'en';
+        s.language = next;
+        if (!s.template || s.template === DEFAULT_TEMPLATE_EN || s.template === DEFAULT_TEMPLATE_HI) {
+          s.template = next === 'hi' ? DEFAULT_TEMPLATE_HI : DEFAULT_TEMPLATE_EN;
+        }
+        saveState(true);
+        applyLanguage();
+        render();
+        if (prev !== next) showToast(next === 'hi' ? 'भाषा हिन्दी में बदल दी गई' : 'Language switched to English');
+      }
+
       // ---------- Shell & Login ----------
       function syncLoginTabs() {
         const mode = state.loginMode;
@@ -1379,7 +1452,7 @@
             const sn = document.getElementById('gc-shop-name');
             if (sn && !sn.value) sn.value = gs.shopName || 'Bhadrecha Electronics';
             const un = document.getElementById('gc-username');
-            if (un) { if (!un.value) un.value = gs.username || ''; setTimeout(() => { try { un.focus(); } catch (e) {} }, 120); }
+            if (un) { un.value = gs.googleCredentialsConfigured ? (gs.username || '') : ''; setTimeout(() => { try { un.focus(); } catch (e) {} }, 120); }
             const pw = document.getElementById('gc-password'); if (pw) pw.value = '';
             const p1 = document.getElementById('gc-pin-1'); if (p1) p1.value = '';
             const p2 = document.getElementById('gc-pin-2'); if (p2) p2.value = '';
@@ -1393,6 +1466,7 @@
         if (gNote) gNote.textContent = 'Automatic Google Drive backup & multi-device sync';
 
 
+        applyLanguage();
         if (window.lucide) window.lucide.createIcons();
       }
 
@@ -1400,8 +1474,8 @@
         const summary = getOverallSummary();
         const s = state.data.settings;
         const shopName = s.shopName || 'Bhadrecha Electronics';
-        const accEmail = s.accountEmail || 'lokeshbadrecha@gmail.com';
-        const username = s.username || 'Lokesh Badrecha';
+        const accEmail = s.accountEmail || 'Not connected';
+        const username = s.username || 'Shop Owner';
 
         const loginEl = document.getElementById('login-screen');
         if (state.locked) {
@@ -2276,6 +2350,20 @@
             </div>
           </div>
 
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0"><i data-lucide="languages" class="w-5 h-5"></i></div>
+              <div>
+                <p class="text-sm font-bold text-slate-900" data-i18n="lang_title">Language / भाषा</p>
+                <p class="text-xs text-slate-500" data-i18n="lang_sub">Switch app &amp; WhatsApp reminders between English and Hindi</p>
+              </div>
+            </div>
+            <div class="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1 gap-1">
+              <button type="button" data-set-lang="en" class="px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors ${s.language !== 'hi' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-700 hover:bg-white'}">English</button>
+              <button type="button" data-set-lang="hi" class="px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors ${s.language === 'hi' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-700 hover:bg-white'}">हिन्दी</button>
+            </div>
+          </div>
+
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <!-- Customizable Google Drive Backup & Account Login -->
             <form id="cloud-form" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4 shadow-xs">
@@ -2372,7 +2460,7 @@
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp Reminder Template</label>
                 <textarea name="template" rows="4" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">${escapeHtml(s.template)}</textarea>
-                <p class="text-[11px] text-slate-500 mt-1">Placeholders: <code>{customer}</code>, <code>{amount}</code>, <code>{deadline}</code>, <code>{shop}</code>, <code>{upi}</code></p>
+                <p class="text-[11px] text-slate-500 mt-1">Placeholders: <code>{customer}</code>, <code>{amount}</code>, <code>{deadline}</code>, <code>{shop}</code>, <code>{upi}</code>, <code>{upi_link}</code></p>
               </div>
               <button type="submit" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">Save WhatsApp &amp; UPI Settings</button>
             </form>
@@ -2618,6 +2706,7 @@
         else if (state.view === 'cashbook') main.innerHTML = renderCashbook();
         else if (state.view === 'settings') main.innerHTML = renderSettings();
 
+        applyLanguage();
         if (window.lucide) window.lucide.createIcons();
         if (state.view === 'dashboard') mountCashflowChart();
         if (state.view === 'reminders') renderQRInto('shop-upi-qr-box', buildUpiUri(0, 'Bhadrecha Electronics Payment'), 140);
@@ -2757,6 +2846,9 @@
         if (e.target.closest('#btn-quick-cash')) { openCashModal('in'); return; }
         if (e.target.closest('#btn-sync-quick')) { navigate('settings'); return; }
         if (e.target.closest('#btn-lock-app') || e.target.closest('#btn-lock-app-mobile')) { setSessionUnlocked(false); state.locked = true; state.loginMode = state.data.settings.pinConfigured ? 'pin' : 'password'; renderShell(); return; }
+        const langBtn = e.target.closest('[data-set-lang]');
+        if (langBtn) { setLanguage(langBtn.dataset.setLang); return; }
+        if (e.target.closest('#btn-lang-toggle-auth')) { setLanguage(state.data.settings.language === 'hi' ? 'en' : 'hi'); return; }
         if (e.target.closest('#btn-google-signin') || e.target.closest('#btn-settings-google-connect')) { startGoogleSignIn(); return; }
         if (e.target.closest('#btn-google-setup-modal')) { openGoogleSetupModal(); return; }
         if (e.target.closest('#btn-copy-origin')) { const txt = getSuggestedOrigin(); if (navigator.clipboard) { navigator.clipboard.writeText(txt).then(() => showToast('Origin URL copied!')).catch(() => showToast('Copy: ' + txt)); } else { showToast('Copy: ' + txt); } return; }
@@ -2781,7 +2873,7 @@
           openConfirmModal('Start Fresh', 'Clear all customers, wholesalers, and cashbook entries?', 'Clear All', () => { state.data.customers = []; state.data.wholesalers = []; state.data.cashbook = []; state.openCustomerTabs = []; state.activeCustomerId = null; state.activeWholesalerId = null; saveState(); navigate('dashboard'); showToast('Ledger cleared'); }); return;
         }
         if (e.target.closest('#btn-reset-demo')) {
-          openConfirmModal('Restore Sample Data', 'Restore demo records?', 'Restore', () => { const curS = state.data.settings; state.data = buildSeedData(); state.data.settings = curS; state.openCustomerTabs = []; saveState(); navigate('dashboard'); showToast('Sample data restored'); }); return;
+          openConfirmModal('Restore Sample Data', 'Restore demo records?', 'Restore', () => { const curS = state.data.settings; const demo = buildDemoRecords(); state.data = { settings: curS, customers: demo.customers, wholesalers: demo.wholesalers, cashbook: demo.cashbook }; state.openCustomerTabs = []; saveState(); navigate('dashboard'); showToast('Sample data restored'); }); return;
         }
       });
 
