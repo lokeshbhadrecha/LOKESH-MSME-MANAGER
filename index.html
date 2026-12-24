@@ -52,35 +52,31 @@
       <!-- Mode 1: First-Launch Welcome Choice -->
       <div id="auth-welcome-view" class="space-y-4 pt-1">
         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
-          <p class="text-sm font-bold text-slate-900">Welcome! Let's set up your business</p>
-          <p class="text-xs text-slate-600 leading-relaxed">Create a new business account to track customer dues, wholesalers, and daily cashbook—or sign in to an existing account to recover &amp; sync your data from Google Drive.</p>
+          <p class="text-sm font-bold text-slate-900">Welcome! Sign in to your business ledger</p>
+          <p class="text-xs text-slate-600 leading-relaxed">Use <strong>Continue with Google</strong> to create or sync your account automatically across devices using your private Google Drive—or sign in with your Username &amp; Password on any PC.</p>
         </div>
 
         <div class="space-y-2.5">
-          <button type="button" id="btn-google-signin" class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-white hover:bg-slate-50 text-slate-900 border-2 border-slate-200 hover:border-blue-300 text-sm font-semibold shadow-xs transition-colors flex items-center justify-center gap-2.5">
+          <button type="button" id="btn-google-signin" class="w-full min-h-[50px] px-4 py-3 rounded-xl bg-white hover:bg-slate-50 text-slate-900 border-2 border-slate-200 hover:border-blue-400 text-sm font-semibold shadow-xs transition-colors flex items-center justify-center gap-2.5">
             <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
               <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
               <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
               <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
               <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
             </svg>
-            <span>Continue with Google (Auto Drive Sync)</span>
+            <span>Continue with Google</span>
           </button>
-          <p id="welcome-google-note" class="text-[11px] text-emerald-700 font-medium text-center">Ready! Sign in with your Google account for automatic private Drive backup.</p>
+          <p id="welcome-google-note" class="text-[11px] text-emerald-700 font-medium text-center">Automatic Google Drive backup &amp; multi-device sync</p>
 
           <div class="relative flex items-center py-1">
             <div class="flex-grow border-t border-slate-200"></div>
-            <span class="shrink-0 mx-3 text-[11px] font-medium text-slate-400">or use email &amp; password</span>
+            <span class="shrink-0 mx-3 text-[11px] font-medium text-slate-400">or without Google account</span>
             <div class="flex-grow border-t border-slate-200"></div>
           </div>
 
-          <button type="button" id="btn-go-signup" class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition-colors flex items-center justify-center gap-2">
-            <i data-lucide="building-2" class="w-4 h-4"></i>
-            <span>Create New Business Account</span>
-          </button>
-          <button type="button" id="btn-go-signin" class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-white hover:bg-slate-50 text-slate-900 border border-slate-300 text-sm font-semibold transition-colors flex items-center justify-center gap-2">
-            <i data-lucide="log-in" class="w-4 h-4 text-blue-600"></i>
-            <span>Sign In to Existing Account (with Email OTP)</span>
+          <button type="button" id="btn-go-signin" class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow-sm transition-colors flex items-center justify-center gap-2">
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            <span>Sign In with Username &amp; Password</span>
           </button>
         </div>
 
@@ -92,184 +88,81 @@
         </div>
       </div>
 
-      <!-- Mode 2: Create New Business Account -->
+      <!-- Mode 2: Local Account Setup (optional shortcut from settings) -->
       <form id="login-signup-form" class="hidden space-y-3">
+        <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 leading-relaxed">
+          Recommended: tap <strong>← Back → Continue with Google</strong> for automatic Google Drive backup across devices. Or create a local business account below:
+        </div>
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">1. Business Details</p>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Business / Shop Name *</label>
             <input type="text" name="shopName" required placeholder="e.g. Bhadrecha Electronics" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" />
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Business Type</label>
-              <input type="text" name="businessCategory" placeholder="Electronics, Appliances..." value="Electronics & Appliances" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Shop Phone / WhatsApp</label>
-              <input type="tel" name="shopPhone" placeholder="10-digit number" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Business Address / City</label>
-            <input type="text" name="shopAddress" placeholder="Market / Street, City" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
-          </div>
-        </div>
-
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">2. Account Credentials &amp; Primary Email</p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Username *</label>
-              <input type="text" name="username" required placeholder="Owner name" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Unique Username *</label>
+              <input type="text" name="username" required minlength="3" placeholder="e.g. lokesh_shop" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Password *</label>
-              <input type="password" name="password" required minlength="4" placeholder="Create password" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
+              <input type="password" name="password" required minlength="4" placeholder="Min 4 characters" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
             </div>
           </div>
           <div>
-            <div class="flex items-center justify-between gap-2 mb-1">
-              <label class="block text-xs font-semibold text-slate-700">Email (for Drive Backup, Recovery &amp; OTPs) *</label>
-              <span id="signup-email-verified-badge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 border border-amber-200">Unverified</span>
-            </div>
-            <input type="email" name="primaryEmail" id="signup-primary-email" required placeholder="yourgmail@gmail.com" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
-          </div>
-          <div class="p-2.5 rounded-xl bg-white border border-slate-200 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <label class="block text-[11px] font-semibold text-slate-600">Google Apps Script URL (to email real OTP)</label>
-              <button type="button" id="btn-signup-get-script" class="text-[11px] font-semibold text-blue-600 hover:underline">Get Script</button>
-            </div>
-            <input type="url" name="signupScriptUrl" id="signup-script-url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono" />
-            <div class="flex gap-2">
-              <button type="button" id="btn-signup-send-otp" class="flex-1 min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors">Send Verification OTP to Email</button>
-            </div>
-            <div id="signup-otp-verify-row" class="hidden flex gap-2 pt-1">
-              <input type="text" id="signup-otp-input" inputmode="numeric" maxlength="6" placeholder="6-digit OTP from Gmail" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 text-center text-sm font-bold tracking-[0.25em]" />
-              <button type="button" id="btn-signup-verify-otp" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shrink-0">Verify OTP</button>
-            </div>
-            <p id="signup-otp-msg" class="hidden text-[11px] font-medium text-slate-600"></p>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Email (for display &amp; Drive reference)</label>
+            <input type="email" name="primaryEmail" id="signup-primary-email" placeholder="yourgmail@gmail.com" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
           </div>
         </div>
-
-        <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-blue-800">3. Google Drive Backup Authorization</p>
-            <span id="signup-drive-badge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 border border-amber-200">Not Authorized</span>
-          </div>
-          <p class="text-xs text-slate-700">Backup Gmail: <strong id="signup-drive-email-preview" class="text-blue-900">Enter email above</strong></p>
-          <button type="button" id="btn-authorize-drive" class="w-full min-h-[40px] px-3 py-2 rounded-xl bg-white hover:bg-blue-50 border border-blue-300 text-blue-700 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors">
-            <i data-lucide="shield-check" class="w-4 h-4"></i>
-            <span id="btn-authorize-drive-label">Authorize Google Drive Backup</span>
-          </button>
-          <p class="text-[11px] text-slate-600 leading-relaxed">Uses your same email above for automated Google Drive backup, OTP verification, and notifications.</p>
-        </div>
-
         <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer px-1">
           <input type="checkbox" name="startFresh" class="w-4 h-4 rounded border-slate-300 text-blue-600" />
           <span>Start with an empty ledger (uncheck to keep sample records)</span>
         </label>
-
         <p id="login-signup-error" class="hidden text-xs font-medium text-rose-600"></p>
         <button type="submit" class="w-full min-h-[44px] py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition-colors">
           Create Account &amp; Set Up 4-Digit PIN →
         </button>
       </form>
 
-      <!-- Mode 3: Existing Account Sign In + Real Gmail OTP Verification -->
+      <!-- Mode 3: Secondary Sign In (Username & Password Only — No Google Account Needed) -->
       <form id="login-password-form" class="hidden space-y-3.5">
-        <div id="signin-step-creds" class="space-y-3">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 leading-relaxed">
+          Log in on any PC or browser using the <strong>Username &amp; Password</strong> you created after signing in with Google.
+        </div>
+        <div class="space-y-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Username *</label>
-            <input type="text" name="username" id="login-username" value="Lokesh Badrecha" required autocomplete="username" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" />
+            <input type="text" name="username" id="login-username" required placeholder="Enter your username" autocomplete="username" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" />
           </div>
           <div>
             <div class="flex items-center justify-between mb-1">
               <label class="block text-xs font-semibold text-slate-700">Password *</label>
               <button type="button" id="btn-go-recovery" class="text-[11px] font-semibold text-blue-600 hover:underline">Forgot username / password?</button>
             </div>
-            <input type="password" name="password" id="login-password" required placeholder="Enter password" autocomplete="current-password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Synced Email (for Gmail OTP &amp; Drive Recovery) *</label>
-            <input type="email" name="googleEmail" id="login-google-email" value="lokeshbadrecha@gmail.com" required placeholder="yourgmail@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Google Apps Script URL (for Real Email OTP &amp; Drive Sync)</label>
-            <input type="url" name="signinScriptUrl" id="login-script-url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" />
-          </div>
-          <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
-            <input type="checkbox" name="recoverFromDrive" checked class="w-4 h-4 rounded border-slate-300 text-blue-600" />
-            <span>Recover &amp; sync business data from Google Drive on sign-in</span>
-          </label>
-          <div class="space-y-2">
-            <button type="button" id="btn-send-otp" class="w-full min-h-[44px] py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition-colors">
-              Send Real OTP to Gmail
-            </button>
-            <button type="button" id="btn-signin-direct" class="hidden w-full min-h-[40px] py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition-colors">
-              Sign In with Password Now (Set up Gmail OTP in Settings)
-            </button>
-          </div>
-        </div>
-
-        <div id="signin-step-otp" class="hidden space-y-3">
-          <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1.5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-emerald-900">Real OTP Sent to Gmail</span>
-              <button type="button" id="btn-resend-otp" class="text-[11px] font-semibold text-blue-700 hover:underline">Resend OTP</button>
-            </div>
-            <p class="text-xs text-slate-700">Check your inbox (or Spam folder) at <strong id="otp-target-email">lokeshbadrecha@gmail.com</strong> for the 6-digit code.</p>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Enter 6-Digit Email OTP *</label>
-            <input type="text" name="otpCode" id="login-otp-input" inputmode="numeric" maxlength="6" placeholder="6-digit OTP" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-center text-lg font-bold tracking-[0.4em] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" />
-          </div>
-          <div class="flex gap-2">
-            <button type="button" id="btn-edit-signin-creds" class="px-3.5 min-h-[44px] rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit Details</button>
-            <button type="submit" id="btn-signin-submit" class="flex-1 min-h-[44px] py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition-colors">
-              Verify OTP &amp; Sign In
-            </button>
+            <input type="password" name="password" id="login-password" required placeholder="Enter your password" autocomplete="current-password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" />
           </div>
         </div>
         <p id="login-password-error" class="hidden text-xs font-medium text-rose-600"></p>
+        <button type="submit" id="btn-signin-submit" class="w-full min-h-[46px] py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition-colors">
+          Sign In
+        </button>
       </form>
 
-      <!-- Mode 3b: Recover Username & Reset Password via Gmail -->
-      <form id="login-recovery-form" class="hidden space-y-3.5">
-        <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-slate-700">
-          Enter your registered Gmail address. Your <strong>username</strong> and a <strong>6-digit reset OTP</strong> will be sent directly to your email (never shown on this screen).
+      <!-- Mode 3b: Recover Access via Google Sign-In -->
+      <div id="login-recovery-form" class="hidden space-y-3.5">
+        <div class="p-4 rounded-xl bg-blue-50 border border-blue-200 space-y-2 text-xs text-slate-700 leading-relaxed">
+          <p class="font-bold text-blue-950">Recover Access with Google</p>
+          <p>To reset or recover your Username, Password, or 4-Digit PIN safely, sign in with your primary Google account below. Once verified, you can update your credentials in <strong>Cloud Sync &amp; Settings</strong>.</p>
         </div>
-        <div id="recovery-step-email" class="space-y-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Registered Gmail Address *</label>
-            <input type="email" name="recoveryLookupEmail" id="recovery-lookup-email" required placeholder="yourgmail@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Google Apps Script URL *</label>
-            <input type="url" name="recoveryScriptUrl" id="recovery-script-url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono" />
-          </div>
-          <button type="button" id="btn-send-recovery-email" class="w-full min-h-[44px] py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition-colors">
-            Send Username &amp; Reset OTP to Email
-          </button>
-        </div>
-        <div id="recovery-step-reset" class="hidden space-y-3">
-          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
-            Check your Gmail inbox at <strong id="recovery-sent-to"></strong> for your username and 6-digit password reset OTP.
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">6-Digit Reset OTP from Email *</label>
-            <input type="text" name="recoveryOtp" id="recovery-otp-input" inputmode="numeric" maxlength="6" placeholder="6-digit OTP" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-center text-lg font-bold tracking-[0.4em]" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">New Password (min 4 characters) *</label>
-            <input type="password" name="newPassword" id="recovery-new-password" minlength="4" placeholder="Enter new password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
-          </div>
-          <button type="submit" class="w-full min-h-[44px] py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition-colors">
-            Verify OTP &amp; Reset Password
-          </button>
-        </div>
-        <p id="recovery-error" class="hidden text-xs font-medium text-rose-600"></p>
-      </form>
+        <button type="button" id="btn-recovery-google" class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-white hover:bg-slate-50 text-slate-900 border-2 border-slate-200 hover:border-blue-400 text-sm font-semibold shadow-xs transition-colors flex items-center justify-center gap-2.5">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+          </svg>
+          <span>Continue with Google to Recover</span>
+        </button>
+      </div>
 
       <!-- Mode 4: Returning Quick 4-Digit PIN Unlock -->
       <form id="login-pin-form" class="hidden space-y-3.5">
@@ -335,7 +228,7 @@
             <span>Google Account Verified &amp; Drive Connected!</span>
           </div>
           <p class="text-xs text-emerald-800 leading-relaxed">
-            Connected to <strong id="gc-verified-email">your Gmail</strong>. Auto-sync is live with zero Apps Script. Now set a <strong>Username &amp; Password</strong> so you can also log in on any PC without using Google Sign-In.
+            Connected to <strong id="gc-verified-email">your Gmail</strong>. Private Google Drive sync is live. To finish setup, create a unique <strong>Username, Password &amp; 4-Digit PIN</strong> so you can also log in on any device without Google Sign-In.
           </p>
         </div>
 
@@ -557,66 +450,6 @@
         try { return sessionStorage.getItem(SESSION_UNLOCK_KEY) === '1'; } catch (e) { return false; }
       }
 
-      function buildAppsScriptCode(settings) {
-        const email = String(settings.accountEmail || 'lokeshbadrecha@gmail.com').replace(/[\r\n]/g, '').trim();
-        const fileName = String(settings.driveBackupFile || 'bhadrecha_electronics_data.json').replace(/['\\\r\n]/g, '').trim();
-        const lines = [
-          '// Paste this in script.google.com signed in as ' + email,
-          '// Deploy -> New deployment -> Web app -> Execute as: Me -> Who has access: Anyone',
-          "const FILE_NAME = '" + fileName + "';",
-          '',
-          'function getOrCreateFile() {',
-          '  const files = DriveApp.getFilesByName(FILE_NAME);',
-          '  if (files.hasNext()) return files.next();',
-          "  return DriveApp.createFile(FILE_NAME, '{}', MimeType.PLAIN_TEXT);",
-          '}',
-          '',
-          'function jsonOut(obj) {',
-          '  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);',
-          '}',
-          '',
-          'function doGet() {',
-          '  const content = getOrCreateFile().getBlob().getDataAsString();',
-          '  return ContentService.createTextOutput(content).setMimeType(ContentService.MimeType.JSON);',
-          '}',
-          '',
-          'function doPost(e) {',
-          "  const raw = e && e.postData && e.postData.contents ? e.postData.contents : '{}';",
-          '  try {',
-          '    const parsed = JSON.parse(raw);',
-          "    if (parsed && parsed.action === 'send_otp') {",
-          "      const toEmail = String(parsed.email || '').trim();",
-          "      const otpCode = String(parsed.otp || '').trim();",
-          "      const shop = String(parsed.shopName || 'Bhadrecha Electronics').trim();",
-          "      if (!toEmail || !otpCode) return jsonOut({ ok: false, error: 'Missing email or OTP' });",
-          '      MailApp.sendEmail({',
-          '        to: toEmail,',
-          "        subject: shop + ' - Sign-In OTP: ' + otpCode,",
-          "        body: ['Hello,', '', 'Your 6-digit OTP for ' + shop + ' is: ' + otpCode, '', 'Enter this code in the app to continue.'].join(String.fromCharCode(10))",
-          '      });',
-          '      return jsonOut({ ok: true, sent: true });',
-          '    }',
-          "    if (parsed && parsed.action === 'send_recovery') {",
-          "      const toEmail = String(parsed.email || '').trim();",
-          "      const username = String(parsed.username || '').trim();",
-          "      const otpCode = String(parsed.otp || '').trim();",
-          "      const shop = String(parsed.shopName || 'Bhadrecha Electronics').trim();",
-          "      if (!toEmail || !otpCode) return jsonOut({ ok: false, error: 'Missing email or reset code' });",
-          '      MailApp.sendEmail({',
-          '        to: toEmail,',
-          "        subject: shop + ' - Username & Password Reset Code',",
-          "        body: ['Hello,', '', 'Account Username: ' + username, '6-Digit Password Reset OTP: ' + otpCode, '', 'Enter this OTP in the app to set a new password. If you did not request this, ignore this email.'].join(String.fromCharCode(10))",
-          '      });',
-          '      return jsonOut({ ok: true, sent: true });',
-          '    }',
-          '  } catch (err) {}',
-          '  getOrCreateFile().setContent(raw);',
-          '  return jsonOut({ ok: true, savedAt: new Date().toISOString() });',
-          '}'
-        ];
-        return lines.join('\n');
-      }
-
       // ---------- Date & Format Helpers ----------
       function toISODate(d) {
         const dt = new Date(d);
@@ -704,7 +537,6 @@
             requireLogin: true,
             driveFolderLink: '',
             driveBackupFile: 'bhadrecha_electronics_data.json',
-            driveSyncUrl: '',
             googleClientId: '963442128408-ci6e4tdmqrp51lknn44vfdv61dmn6ac2.apps.googleusercontent.com',
             googleDriveFileId: '',
             googleCredentialsConfigured: false,
@@ -778,16 +610,10 @@
         data: null,
         locked: true,
         loginMode: 'welcome',
-        pendingOtp: '',
-        otpTargetEmail: '',
         view: 'dashboard',
         activeCustomerId: null,
         activeWholesalerId: null,
         openCustomerTabs: [],
-        signupDriveAuthorized: false,
-        signupEmailVerified: false,
-        signupPendingOtp: '',
-        recoveryPendingOtp: '',
         googleAccessToken: '',
         customerSearch: '',
         customerFilter: 'all',
@@ -847,7 +673,7 @@
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
         } catch (e) {}
         const s = state.data.settings;
-        if (autoPush && s && s.autoDriveSync !== false && (state.googleAccessToken || (s.driveSyncUrl && s.driveSyncUrl.startsWith('https://')))) {
+        if (autoPush && s && s.autoDriveSync !== false && state.googleAccessToken) {
           runCloudSync('push', true);
         }
       }
@@ -1086,72 +912,6 @@
         if (!quiet) { render(); showToast(`Marked ${cust.name} as notified for this month`); }
       }
 
-      // ---------- Persistent OTP & Resilient Apps Script Helpers ----------
-      const OTP_STORE_PREFIX = 'bhadrecha_otp_';
-      function savePendingOtp(kind, otp, email) {
-        const cleanOtp = String(otp || '').replace(/\D/g, '');
-        if (kind === 'signup') state.signupPendingOtp = cleanOtp;
-        else if (kind === 'recovery') state.recoveryPendingOtp = cleanOtp;
-        else { state.pendingOtp = cleanOtp; state.otpTargetEmail = email || ''; }
-        try {
-          localStorage.setItem(OTP_STORE_PREFIX + kind, JSON.stringify({ otp: cleanOtp, email: email || '', expiresAt: Date.now() + 15 * 60 * 1000 }));
-        } catch (e) {}
-      }
-      function getPendingOtp(kind) {
-        let mem = kind === 'signup' ? state.signupPendingOtp : (kind === 'recovery' ? state.recoveryPendingOtp : state.pendingOtp);
-        if (mem) return String(mem).replace(/\D/g, '');
-        try {
-          const raw = localStorage.getItem(OTP_STORE_PREFIX + kind);
-          if (!raw) return '';
-          const parsed = JSON.parse(raw);
-          if (parsed && parsed.otp && Date.now() < (parsed.expiresAt || 0)) {
-            if (kind === 'signup') state.signupPendingOtp = parsed.otp;
-            else if (kind === 'recovery') state.recoveryPendingOtp = parsed.otp;
-            else { state.pendingOtp = parsed.otp; state.otpTargetEmail = parsed.email || ''; }
-            return String(parsed.otp).replace(/\D/g, '');
-          }
-        } catch (e) {}
-        return '';
-      }
-      function clearPendingOtp(kind) {
-        if (kind === 'signup') state.signupPendingOtp = '';
-        else if (kind === 'recovery') state.recoveryPendingOtp = '';
-        else state.pendingOtp = '';
-        try { localStorage.removeItem(OTP_STORE_PREFIX + kind); } catch (e) {}
-      }
-      function isValidAppsScriptUrl(url) {
-        const u = String(url || '').trim();
-        return u.startsWith('https://') && u.includes('script.google.com/');
-      }
-      // Sends JSON POST to Google Apps Script safely; tolerates Apps Script's 302 redirect CORS quirk without falsely failing or resending duplicates
-      async function postToAppsScript(url, payload) {
-        const cleanUrl = String(url || '').trim();
-        const body = JSON.stringify(payload);
-        try {
-          const res = await fetch(cleanUrl, {
-            method: 'POST',
-            redirect: 'follow',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body
-          });
-          if (res.type === 'opaque') return { ok: true, opaque: true };
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          try {
-            const data = await res.json();
-            if (data && data.ok === false) throw new Error(data.error || 'Script returned error');
-            return data || { ok: true };
-          } catch (parseErr) {
-            return { ok: true, redirectHandled: true };
-          }
-        } catch (err) {
-          // Google Apps Script often executes doPost() successfully (sending the email / saving to Drive) then throws a CORS TypeError on the 302 redirect!
-          if (err && err.name === 'TypeError') {
-            return { ok: true, corsRedirect: true };
-          }
-          throw err;
-        }
-      }
-
       // ---------- Google Cloud OAuth & Direct Drive API Sync ----------
       function getSuggestedOrigin() {
         try {
@@ -1284,7 +1044,7 @@
           <div class="space-y-4">
             <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 space-y-1.5">
               <p class="font-bold">Enable One-Click "Continue with Google" for All Users</p>
-              <p>Paste your free Google Cloud OAuth Client ID once. After that, every shopkeeper who opens this app simply clicks <strong>Continue with Google → Allow</strong> to save data in their own private Google Drive — zero Apps Script needed.</p>
+              <p>Paste your free Google Cloud OAuth Client ID once. After that, every user who opens this app simply clicks <strong>Continue with Google → Allow</strong> to save data in their own private Google Drive.</p>
             </div>
             <ol class="text-xs text-slate-700 space-y-1.5 list-decimal pl-5 leading-relaxed">
               <li>Open <a href="https://console.cloud.google.com/" target="_blank" rel="noopener noreferrer" class="text-blue-600 font-semibold underline">Google Cloud Console</a> and create a free project.</li>
@@ -1386,45 +1146,17 @@
 
       // ---------- Cloud Sync & Automated Broadcast ----------
       async function runCloudSync(direction = 'push', silent = false) {
-        if (state.googleAccessToken) {
-          return syncViaGoogleDriveApi(direction, silent);
-        }
-        const url = String(state.data.settings.driveSyncUrl || '').trim();
-        if (!url || !url.startsWith('https://')) {
-          if (!silent) { navigate('settings'); showToast('Paste your Google Drive Sync URL in Cloud Sync & Settings first', 'error'); }
-          return;
-        }
-        try {
-          if (direction === 'push') {
-            await postToAppsScript(url, { account: state.data.settings.accountEmail, updatedAt: new Date().toISOString(), payload: state.data });
-            state.data.settings.lastSyncedAt = new Date().toLocaleString('en-IN');
-            saveState(false);
-            if (!silent) { render(); showToast('Synced to Google Drive!'); }
-          } else {
-            const res = await fetch(url, { method: 'GET', redirect: 'follow' });
-            if (!res.ok) throw new Error('Pull failed');
-            const textBody = await res.text();
-            if (!textBody || textBody.trim() === '{}' || textBody.trim() === '') {
-              if (!silent) showToast('Google Drive backup file is empty yet — click Push to Drive first.', 'error');
-              return;
-            }
-            const json = JSON.parse(textBody);
-            const incoming = json.payload || json;
-            if (!Array.isArray(incoming.customers) || !Array.isArray(incoming.cashbook)) throw new Error('Invalid');
-            state.data = incoming;
-            if (!Array.isArray(state.data.wholesalers)) state.data.wholesalers = [];
-            state.data.settings.driveSyncUrl = url;
-            state.data.settings.lastSyncedAt = new Date().toLocaleString('en-IN');
-            saveState(false);
-            render();
-            if (!silent) showToast('Pulled latest data from Google Drive!');
+        if (!state.googleAccessToken) {
+          if (!silent) {
+            showToast('Tap "Connect Google" to sync directly with your Google Drive.', 'info');
+            startGoogleSignIn();
           }
-        } catch (err) {
-          if (!silent) showToast('Could not read from Drive URL. Make sure access is set to "Anyone" or use JSON Backup.', 'error');
+          return false;
         }
+        return syncViaGoogleDriveApi(direction, silent);
       }
 
-      async function triggerAutomatedBroadcast() {
+            async function triggerAutomatedBroadcast() {
         const s = state.data.settings;
         if (!s.senderVerified || !s.senderWhatsApp || String(s.senderWhatsApp).replace(/\D/g, '').length < 10) {
           showToast('Verify your Sender WhatsApp Number first!', 'error');
@@ -1578,36 +1310,7 @@
         const gNote = document.getElementById('welcome-google-note');
         if (gNote) gNote.textContent = 'Ready! Sign in with your Google account for automatic private Drive backup.';
 
-        const badge = document.getElementById('signup-drive-badge');
-        const authLabel = document.getElementById('btn-authorize-drive-label');
-        if (badge && authLabel) {
-          if (state.signupDriveAuthorized) {
-            badge.textContent = 'Authorized';
-            badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200';
-            authLabel.textContent = 'Google Drive Backup Authorized ✓';
-          } else {
-            badge.textContent = 'Not Authorized';
-            badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 border border-amber-200';
-            authLabel.textContent = 'Authorize Google Drive Backup';
-          }
-        }
-        const emailInp = document.getElementById('signup-primary-email');
-        const emailPrev = document.getElementById('signup-drive-email-preview');
-        if (emailPrev && emailInp) {
-          emailPrev.textContent = emailInp.value.trim() || 'Enter email above';
-        }
-        const evBadge = document.getElementById('signup-email-verified-badge');
-        if (evBadge) {
-          if (state.signupEmailVerified) {
-            evBadge.textContent = 'Email Verified ✓';
-            evBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200';
-          } else {
-            evBadge.textContent = 'Unverified';
-            evBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 border border-amber-200';
-          }
-        }
-        const suSc = document.getElementById('signup-script-url');
-        if (suSc && !suSc.value && state.data.settings.driveSyncUrl) suSc.value = state.data.settings.driveSyncUrl;
+
         if (window.lucide) window.lucide.createIcons();
       }
 
@@ -1628,13 +1331,9 @@
           const setupShop = document.getElementById('setup-pin-shop');
           if (setupShop) setupShop.textContent = shopName;
           const signBtn = document.getElementById('btn-signin-submit');
-          if (signBtn) signBtn.textContent = 'Verify OTP & Sign In';
+          if (signBtn) signBtn.textContent = 'Sign In';
           const uInput = document.getElementById('login-username');
           if (!uInput.value) uInput.value = username;
-          const gInput = document.getElementById('login-google-email');
-          if (gInput && !gInput.value) gInput.value = accEmail;
-          const scInput = document.getElementById('login-script-url');
-          if (scInput && !scInput.value && s.driveSyncUrl) scInput.value = s.driveSyncUrl;
           syncLoginTabs();
         } else {
           loginEl.classList.add('hidden');
@@ -1656,8 +1355,7 @@
         const syncDot = document.getElementById('header-sync-dot');
         const syncLabel = document.getElementById('header-sync-label');
         if (state.googleAccessToken) { syncDot.className = 'w-2 h-2 rounded-full bg-emerald-500'; syncLabel.textContent = 'Google Drive Live'; }
-        else if (s.driveSyncUrl) { syncDot.className = 'w-2 h-2 rounded-full bg-emerald-500'; syncLabel.textContent = 'Drive Synced'; }
-        else { syncDot.className = 'w-2 h-2 rounded-full bg-amber-400'; syncLabel.textContent = 'Connect Drive'; }
+        else { syncDot.className = 'w-2 h-2 rounded-full bg-amber-400'; syncLabel.textContent = 'Connect Google'; }
 
         const activeNav = state.view === 'customer_detail' ? 'customers' : state.view === 'wholesaler_detail' ? 'wholesalers' : state.view;
         document.querySelectorAll('.nav-btn').forEach((btn) => {
@@ -2501,7 +2199,7 @@
             <form id="cloud-form" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4 shadow-xs">
               <div class="flex items-center justify-between gap-2">
                 <h3 class="text-base font-bold text-slate-900">Account Login &amp; Customizable Google Drive</h3>
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${state.googleAccessToken ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : s.driveSyncUrl ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">${state.googleAccessToken ? 'Google Drive Live' : s.driveSyncUrl ? 'Auto-Sync Active' : 'Setup Needed'}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${state.googleAccessToken ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">${state.googleAccessToken ? 'Google Drive Live' : 'Not Connected'}</span>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2538,14 +2236,7 @@
                 <p class="text-[11px] text-blue-800/80">Lets anyone who downloads this app sign in with Google and sync privately to their own Drive with zero script setup.</p>
               </div>
 
-              <div>
-                <div class="flex items-center justify-between mb-1">
-                  <label class="block text-xs font-semibold text-slate-700">Google Apps Script URL (Optional Fallback)</label>
-                  <button type="button" id="btn-show-drive-script" class="text-[11px] font-semibold text-blue-600 hover:underline">Get Custom Setup Script</button>
-                </div>
-                <input type="url" name="driveSyncUrl" value="${escapeHtml(s.driveSyncUrl || '')}" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-mono" />
-                ${s.lastSyncedAt ? `<p class="text-[11px] text-emerald-700 mt-1">Last synced: ${escapeHtml(s.lastSyncedAt)}</p>` : ''}
-              </div>
+              ${s.lastSyncedAt ? `<p class="text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg">Last synced to Google Drive: ${escapeHtml(s.lastSyncedAt)}</p>` : ''}
 
               <div class="space-y-2">
                 <label class="flex items-center gap-2 text-xs text-slate-700 bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl cursor-pointer">
@@ -2681,24 +2372,6 @@
               <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Verify &amp; Save Number</button>
             </div>
           </form>
-        `);
-      }
-
-      function openDriveScriptModal() {
-        const code = buildAppsScriptCode(state.data.settings);
-        openModal('Custom Google Drive Sync Setup', `
-          <div class="space-y-3 text-xs text-slate-600">
-            <ol class="list-decimal pl-4 space-y-1">
-              <li>Open <strong>script.google.com</strong> signed in as <strong>${escapeHtml(state.data.settings.accountEmail)}</strong> and click <strong>New project</strong>.</li>
-              <li>Paste the script below (customized for <code>${escapeHtml(state.data.settings.driveBackupFile || 'bhadrecha_electronics_data.json')}</code>) and click <strong>Deploy → New deployment → Web app</strong>.</li>
-              <li>Set <em>Execute as: Me</em> and <em>Who has access: Anyone</em>, then paste the <code>/exec</code> URL into <strong>Google Drive Sync Endpoint URL</strong>.</li>
-            </ol>
-            <pre class="bg-slate-900 text-slate-100 p-3.5 rounded-xl text-[11px] overflow-x-auto leading-relaxed">${escapeHtml(code)}</pre>
-            <div class="flex justify-end gap-2 pt-1">
-              <button type="button" id="btn-copy-gas" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Copy Custom Script</button>
-              <button type="button" id="btn-cancel-modal" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">Close</button>
-            </div>
-          </div>
         `);
       }
 
@@ -2871,20 +2544,14 @@
       // ---------- Events ----------
       document.addEventListener('click', (e) => {
         if (e.target.closest('#btn-go-signup') || e.target.closest('#btn-pin-switch-signup') || e.target.closest('#btn-inapp-create-account')) {
-          state.signupDriveAuthorized = false;
-          state.signupEmailVerified = false;
-          state.signupPendingOtp = '';
           state.locked = true;
           state.loginMode = 'signup';
           renderShell();
           return;
         }
         if (e.target.closest('#btn-go-signin') || e.target.closest('#btn-pin-switch-signin') || e.target.closest('#btn-inapp-signin')) {
-          state.pendingOtp = '';
-          const stepCreds = document.getElementById('signin-step-creds');
-          const stepOtp = document.getElementById('signin-step-otp');
-          if (stepCreds) stepCreds.classList.remove('hidden');
-          if (stepOtp) stepOtp.classList.add('hidden');
+          const errEl = document.getElementById('login-password-error');
+          if (errEl) errEl.classList.add('hidden');
           state.locked = true;
           state.loginMode = 'password';
           renderShell();
@@ -2899,6 +2566,7 @@
         }
         if (e.target.closest('#btn-inapp-signout')) {
           setSessionUnlocked(false);
+          state.googleAccessToken = '';
           state.data.settings.hasSignedInOnce = false;
           saveState(false);
           state.locked = true;
@@ -2908,222 +2576,20 @@
           return;
         }
         if (e.target.closest('#btn-go-recovery')) {
-          state.recoveryPendingOtp = '';
-          const step1 = document.getElementById('recovery-step-email');
-          const step2 = document.getElementById('recovery-step-reset');
-          const errEl = document.getElementById('recovery-error');
-          const emInp = document.getElementById('recovery-lookup-email');
-          const scInp = document.getElementById('recovery-script-url');
-          if (step1) step1.classList.remove('hidden');
-          if (step2) step2.classList.add('hidden');
-          if (errEl) errEl.classList.add('hidden');
-          if (emInp && !emInp.value && state.data.settings.accountEmail) emInp.value = state.data.settings.accountEmail;
-          if (scInp && !scInp.value && state.data.settings.driveSyncUrl) scInp.value = state.data.settings.driveSyncUrl;
           state.loginMode = 'recovery';
           syncLoginTabs();
           return;
         }
-        if (e.target.closest('#btn-send-recovery-email')) {
-          const s = state.data.settings;
-          const em = String((document.getElementById('recovery-lookup-email') || {}).value || '').trim();
-          const scUrl = String((document.getElementById('recovery-script-url') || {}).value || s.driveSyncUrl || '').trim();
-          const errEl = document.getElementById('recovery-error');
-          if (!em || !em.includes('@')) {
-            errEl.textContent = 'Enter your registered email address.';
-            errEl.classList.remove('hidden');
-            return;
-          }
-          const matchesAccount = em.toLowerCase() === String(s.accountEmail || '').trim().toLowerCase()
-            || em.toLowerCase() === String(s.recoveryEmail || '').trim().toLowerCase();
-          if (!matchesAccount) {
-            errEl.textContent = 'No account on this device matches that email address.';
-            errEl.classList.remove('hidden');
-            return;
-          }
-          if (!scUrl || !scUrl.startsWith('https://')) {
-            errEl.textContent = 'Paste your deployed Google Apps Script URL above so the app can email your username & reset OTP.';
-            errEl.classList.remove('hidden');
-            return;
-          }
-          errEl.classList.add('hidden');
-          s.driveSyncUrl = scUrl;
-          saveState(false);
-          const otp = String(Math.floor(100000 + Math.random() * 900000));
-          savePendingOtp('recovery', otp, em);
-          const btn = document.getElementById('btn-send-recovery-email');
-          if (btn) { btn.disabled = true; btn.textContent = 'Sending Email...'; }
-          postToAppsScript(scUrl, {
-            action: 'send_recovery',
-            email: em,
-            username: s.username || 'Lokesh Badrecha',
-            otp,
-            shopName: s.shopName || 'Bhadrecha Electronics'
-          })
-            .then(() => {
-              document.getElementById('recovery-sent-to').textContent = em;
-              document.getElementById('recovery-step-email').classList.add('hidden');
-              document.getElementById('recovery-step-reset').classList.remove('hidden');
-              showToast(`Username & reset OTP emailed to ${em}`);
-            })
-            .catch((e2) => {
-              errEl.textContent = (e2 && e2.message) ? e2.message : 'Check your Apps Script deployment (Who has access: Anyone) and try again.';
-              errEl.classList.remove('hidden');
-            })
-            .finally(() => {
-              if (btn) { btn.disabled = false; btn.textContent = 'Send Username & Reset OTP to Email'; }
-            });
+        if (e.target.closest('#btn-recovery-google')) {
+          startGoogleSignIn();
           return;
         }
         if (e.target.closest('#btn-auth-back')) {
-          state.pendingOtp = '';
           state.loginMode = 'welcome';
           syncLoginTabs();
           return;
         }
-        if (e.target.closest('#btn-signup-get-script')) {
-          openDriveScriptModal();
-          return;
-        }
-        if (e.target.closest('#btn-signup-send-otp')) {
-          const emailVal = String((document.getElementById('signup-primary-email') || {}).value || '').trim();
-          const scUrl = String((document.getElementById('signup-script-url') || {}).value || state.data.settings.driveSyncUrl || '').trim();
-          const msgEl = document.getElementById('signup-otp-msg');
-          if (!emailVal || !emailVal.includes('@')) {
-            if (msgEl) { msgEl.textContent = 'Enter a valid email address first.'; msgEl.className = 'text-[11px] font-medium text-rose-600'; }
-            return;
-          }
-          if (!scUrl || !scUrl.startsWith('https://')) {
-            if (msgEl) { msgEl.textContent = 'Click "Get Script" above to deploy your free Google Apps Script URL for real Gmail OTPs, then paste the URL here.'; msgEl.className = 'text-[11px] font-medium text-amber-700'; }
-            return;
-          }
-          const otp = String(Math.floor(100000 + Math.random() * 900000));
-          savePendingOtp('signup', otp, emailVal);
-          const btn = document.getElementById('btn-signup-send-otp');
-          if (btn) { btn.disabled = true; btn.textContent = 'Sending OTP to Gmail...'; }
-          postToAppsScript(scUrl, { action: 'send_otp', email: emailVal, otp, shopName: 'Account Verification' })
-            .then(() => {
-              const row = document.getElementById('signup-otp-verify-row');
-              if (row) row.classList.remove('hidden');
-              if (msgEl) { msgEl.textContent = `6-digit OTP sent to ${emailVal}. Check your Gmail inbox (or Spam) and enter it above.`; msgEl.className = 'text-[11px] font-medium text-emerald-700'; }
-              showToast(`Verification OTP sent to ${emailVal}`);
-            })
-            .catch((e2) => {
-              if (msgEl) { msgEl.textContent = (e2 && e2.message) ? e2.message : 'Check your Apps Script deployment (Who has access: Anyone) and try again.'; msgEl.className = 'text-[11px] font-medium text-rose-600'; }
-            })
-            .finally(() => {
-              if (btn) { btn.disabled = false; btn.textContent = 'Resend Verification OTP'; }
-            });
-          return;
-        }
-        if (e.target.closest('#btn-signup-verify-otp')) {
-          const entered = String((document.getElementById('signup-otp-input') || {}).value || '').replace(/\D/g, '');
-          const expected = getPendingOtp('signup');
-          const msgEl = document.getElementById('signup-otp-msg');
-          if (!expected || entered !== expected) {
-            if (msgEl) { msgEl.textContent = !expected ? 'No active OTP found — click Resend Verification OTP first.' : 'Incorrect 6-digit OTP. Check the latest email in your Gmail inbox.'; msgEl.className = 'text-[11px] font-medium text-rose-600'; }
-            return;
-          }
-          state.signupEmailVerified = true;
-          clearPendingOtp('signup');
-          const row = document.getElementById('signup-otp-verify-row');
-          if (row) row.classList.add('hidden');
-          if (msgEl) { msgEl.textContent = 'Email verified via real Gmail OTP!'; msgEl.className = 'text-[11px] font-semibold text-emerald-700'; }
-          syncLoginTabs();
-          showToast('Email verified successfully!');
-          return;
-        }
-        if (e.target.closest('#btn-authorize-drive')) {
-          const emailInput = document.getElementById('signup-primary-email');
-          const emailVal = emailInput ? emailInput.value.trim() : '';
-          if (!emailVal || !emailVal.includes('@')) { showToast('Enter your email address in step 2 first to authorize Drive backup', 'error'); if (emailInput) emailInput.focus(); return; }
-          state.signupDriveAuthorized = true;
-          syncLoginTabs();
-          showToast(`Google Drive backup authorized for ${emailVal}`);
-          return;
-        }
-        if (e.target.closest('#btn-send-otp') || e.target.closest('#btn-resend-otp')) {
-          const s = state.data.settings;
-          const u = String((document.getElementById('login-username') || {}).value || '').trim().toLowerCase();
-          const p = String((document.getElementById('login-password') || {}).value || '').trim();
-          const em = String((document.getElementById('login-google-email') || {}).value || '').trim();
-          const scUrl = String((document.getElementById('login-script-url') || {}).value || s.driveSyncUrl || '').trim();
-          const errEl = document.getElementById('login-password-error');
-          const directBtn = document.getElementById('btn-signin-direct');
-          const okUser = u === String(s.username || 'Lokesh Badrecha').trim().toLowerCase() || u === String(s.accountEmail || 'lokeshbadrecha@gmail.com').trim().toLowerCase();
-          const okPwd = p === String(s.accountPassword || '12121212').trim();
-          if (!okUser || !okPwd) {
-            errEl.textContent = 'Invalid username or password. Check credentials and try again.';
-            errEl.classList.remove('hidden');
-            return;
-          }
-          if (!em || !em.includes('@')) {
-            errEl.textContent = 'Enter the valid email address synced with this account.';
-            errEl.classList.remove('hidden');
-            return;
-          }
-          if (!scUrl || !scUrl.startsWith('https://')) {
-            errEl.textContent = 'Connect your Google Apps Script URL above to email real OTPs to Gmail — or click "Sign In with Password Now" below to set it up inside Settings.';
-            errEl.classList.remove('hidden');
-            if (directBtn) directBtn.classList.remove('hidden');
-            return;
-          }
-          errEl.classList.add('hidden');
-          if (directBtn) directBtn.classList.add('hidden');
-          s.driveSyncUrl = scUrl;
-          saveState(false);
-          const otp = String(Math.floor(100000 + Math.random() * 900000));
-          savePendingOtp('signin', otp, em);
-          const sendBtn = document.getElementById('btn-send-otp');
-          if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = 'Sending OTP to Gmail...'; }
-          postToAppsScript(scUrl, { action: 'send_otp', email: em, otp, shopName: s.shopName || 'Bhadrecha Electronics' })
-            .then(() => {
-              document.getElementById('otp-target-email').textContent = em;
-              document.getElementById('signin-step-creds').classList.add('hidden');
-              document.getElementById('signin-step-otp').classList.remove('hidden');
-              const otpInp = document.getElementById('login-otp-input');
-              if (otpInp) { otpInp.value = ''; otpInp.focus(); }
-              showToast(`Real 6-digit OTP emailed to ${em}!`);
-            })
-            .catch((e2) => {
-              errEl.textContent = (e2 && e2.message) ? e2.message : 'Check your Apps Script URL deployment or sign in with password below.';
-              errEl.classList.remove('hidden');
-              if (directBtn) directBtn.classList.remove('hidden');
-            })
-            .finally(() => {
-              if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = 'Send Real OTP to Gmail'; }
-            });
-          return;
-        }
-        if (e.target.closest('#btn-signin-direct')) {
-          const s = state.data.settings;
-          const u = String((document.getElementById('login-username') || {}).value || '').trim().toLowerCase();
-          const p = String((document.getElementById('login-password') || {}).value || '').trim();
-          const em = String((document.getElementById('login-google-email') || {}).value || '').trim();
-          const errEl = document.getElementById('login-password-error');
-          const okUser = u === String(s.username || 'Lokesh Badrecha').trim().toLowerCase() || u === String(s.accountEmail || 'lokeshbadrecha@gmail.com').trim().toLowerCase();
-          if (okUser && p === String(s.accountPassword || '12121212').trim()) {
-            errEl.classList.add('hidden');
-            if (em && em.includes('@')) { s.accountEmail = em; s.recoveryEmail = em; }
-            s.hasSignedInOnce = true;
-            saveState(false);
-            setSessionUnlocked(true);
-            state.locked = false;
-            document.getElementById('login-password').value = '';
-            render();
-            showToast(`Signed in! Set up your Apps Script URL in Settings for Gmail OTPs.`);
-          } else {
-            errEl.textContent = 'Invalid username or password.';
-            errEl.classList.remove('hidden');
-          }
-          return;
-        }
-        if (e.target.closest('#btn-edit-signin-creds')) {
-          state.pendingOtp = '';
-          document.getElementById('signin-step-otp').classList.add('hidden');
-          document.getElementById('signin-step-creds').classList.remove('hidden');
-          return;
-        }
-        const pinKeyBtn = e.target.closest('[data-pin-key]');
+                const pinKeyBtn = e.target.closest('[data-pin-key]');
         if (pinKeyBtn) {
           const inp = document.getElementById('login-pin-input');
           if (inp) {
@@ -3143,8 +2609,6 @@
           if (box) { const isHidden = box.classList.toggle('hidden'); if (!isHidden && sel) sel.value = ''; }
           return;
         }
-        if (e.target.closest('#btn-show-drive-script')) { openDriveScriptModal(); return; }
-        if (e.target.closest('#btn-copy-gas')) { copyText(buildAppsScriptCode(state.data.settings)); return; }
         if (e.target.closest('#btn-verify-sender')) { openVerifySenderModal(); return; }
         if (e.target.closest('#btn-send-all-wa')) { triggerAutomatedBroadcast(); return; }
         if (e.target.closest('#btn-copy-shop-upi') || e.target.closest('#btn-copy-modal-upi')) { copyText(state.data.settings.upiId || ''); return; }
@@ -3240,17 +2704,7 @@
       });
 
       document.addEventListener('input', (e) => {
-        if (e.target.id === 'signup-primary-email') {
-          const prev = document.getElementById('signup-drive-email-preview');
-          if (prev) prev.textContent = e.target.value.trim() || 'Enter email above';
-          state.signupDriveAuthorized = false;
-          state.signupEmailVerified = false;
-          state.signupPendingOtp = '';
-          const row = document.getElementById('signup-otp-verify-row');
-          if (row) row.classList.add('hidden');
-          syncLoginTabs();
-          return;
-        }
+
         if (e.target.id === 'cust-search-input') { state.customerSearch = e.target.value; const p = e.target.selectionStart; render(); const el = document.getElementById('cust-search-input'); if (el) { el.focus(); el.setSelectionRange(p, p); } }
         else if (e.target.id === 'wh-search-input') { state.wholesalerSearch = e.target.value; const p = e.target.selectionStart; render(); const el = document.getElementById('wh-search-input'); if (el) { el.focus(); el.setSelectionRange(p, p); } }
       });
@@ -3285,44 +2739,32 @@
           e.preventDefault();
           const fd = new FormData(e.target), s = state.data.settings;
           const errEl = document.getElementById('login-password-error');
-          const expectedOtp = getPendingOtp('signin');
-          if (!expectedOtp) {
-            document.getElementById('btn-send-otp').click();
-            return;
-          }
-          const enteredOtp = String(fd.get('otpCode') || '').replace(/\D/g, '');
-          const recoverFromDrive = fd.get('recoverFromDrive') === 'on';
-          if (enteredOtp !== expectedOtp) {
-            errEl.textContent = 'Incorrect 6-digit OTP. Check the latest email in your Gmail inbox and try again.';
+          const u = String(fd.get('username') || '').trim().toLowerCase();
+          const p = String(fd.get('password') || '').trim();
+          const expectedUser = String(s.username || '').trim().toLowerCase();
+          const expectedEmail = String(s.accountEmail || '').trim().toLowerCase();
+          const expectedPwd = String(s.accountPassword || '').trim();
+          const okUser = u && (u === expectedUser || (expectedEmail && u === expectedEmail));
+          const okPwd = p && p === expectedPwd;
+          if (!okUser || !okPwd) {
+            errEl.textContent = 'Incorrect username or password. You can also sign in with "Continue with Google".';
             errEl.classList.remove('hidden');
             return;
           }
           errEl.classList.add('hidden');
-          const googleEmail = state.otpTargetEmail || String(fd.get('googleEmail') || s.accountEmail).trim();
-          clearPendingOtp('signin');
           document.getElementById('login-password').value = '';
-          document.getElementById('login-otp-input').value = '';
-          document.getElementById('signin-step-otp').classList.add('hidden');
-          document.getElementById('signin-step-creds').classList.remove('hidden');
-          s.accountEmail = googleEmail;
-          s.recoveryEmail = googleEmail;
-          s.driveAuthorized = true;
           if (!s.pinConfigured) {
             saveState(false);
             state.loginMode = 'setup_pin';
             renderShell();
-            showToast('OTP Verified! Now set up your 4-digit quick PIN.');
+            showToast('Signed in! Please set your 4-digit quick PIN.');
           } else {
             s.hasSignedInOnce = true;
             saveState(false);
             setSessionUnlocked(true);
             state.locked = false;
             render();
-            if (recoverFromDrive && s.driveSyncUrl) {
-              runCloudSync('pull');
-            } else {
-              showToast(`OTP Verified! Welcome, ${s.username}`);
-            }
+            showToast(`Welcome back, ${s.username}!`);
           }
           return;
         }
@@ -3330,28 +2772,12 @@
           e.preventDefault();
           const fd = new FormData(e.target), errEl = document.getElementById('login-signup-error');
           const shopName = String(fd.get('shopName') || '').trim();
-          const businessCategory = String(fd.get('businessCategory') || '').trim();
-          const shopPhone = String(fd.get('shopPhone') || '').replace(/\D/g, '');
-          const shopAddress = String(fd.get('shopAddress') || '').trim();
           const username = String(fd.get('username') || '').trim();
           const password = String(fd.get('password') || '').trim();
           const primaryEmail = String(fd.get('primaryEmail') || '').trim();
-          const recoveryEmail = primaryEmail;
-          const driveEmail = primaryEmail;
           const startFresh = fd.get('startFresh') === 'on';
-          if (!shopName || !username || password.length < 4 || !primaryEmail) {
-            errEl.textContent = 'Please complete all required business, credential, and email fields.';
-            errEl.classList.remove('hidden');
-            return;
-          }
-          const signupScriptUrl = String(fd.get('signupScriptUrl') || '').trim();
-          if (signupScriptUrl && signupScriptUrl.startsWith('https://') && !state.signupEmailVerified) {
-            errEl.textContent = 'Please verify your email with the 6-digit Gmail OTP before creating the account.';
-            errEl.classList.remove('hidden');
-            return;
-          }
-          if (!state.signupDriveAuthorized) {
-            errEl.textContent = 'Please click "Authorize Google Drive Backup" for your Gmail first.';
+          if (!shopName || username.length < 3 || password.length < 4) {
+            errEl.textContent = 'Enter a shop name, a username (min 3 characters), and a password (min 4 characters).';
             errEl.classList.remove('hidden');
             return;
           }
@@ -3366,27 +2792,22 @@
           }
           const s = state.data.settings;
           s.shopName = shopName;
-          s.businessCategory = businessCategory || 'Retail Business';
-          s.shopAddress = shopAddress;
-          if (shopPhone.length >= 10) { s.shopPhone = shopPhone; s.senderWhatsApp = shopPhone; }
           s.username = username;
           s.accountPassword = password;
-          s.recoveryEmail = recoveryEmail;
-          s.accountEmail = driveEmail;
-          s.driveAuthorized = true;
-          if (signupScriptUrl && signupScriptUrl.startsWith('https://')) s.driveSyncUrl = signupScriptUrl;
+          if (primaryEmail) { s.accountEmail = primaryEmail; s.recoveryEmail = primaryEmail; }
           s.driveBackupFile = `${slug}_data.json`;
           s.upiId = `${upiSlug}@upi`;
           s.upiPayeeName = shopName;
           s.pinConfigured = false;
+          s.googleCredentialsConfigured = false;
           s.hasSignedInOnce = false;
           saveState(false);
           state.loginMode = 'setup_pin';
           renderShell();
-          showToast('Business account created! Set your 4-digit Quick PIN.');
+          showToast('Account created! Set your 4-digit Quick PIN.');
           return;
         }
-        if (e.target.id === 'setup-pin-form') {
+                if (e.target.id === 'setup-pin-form') {
           e.preventDefault();
           const fd = new FormData(e.target), errEl = document.getElementById('setup-pin-error');
           const p1 = String(fd.get('newPin') || '').trim(), p2 = String(fd.get('confirmPin') || '').trim();
@@ -3404,32 +2825,6 @@
           state.locked = false;
           render();
           showToast('4-Digit Quick PIN saved! Future opens will unlock with your PIN.');
-          return;
-        }
-        if (e.target.id === 'login-recovery-form') {
-          const fd = new FormData(e.target), errEl = document.getElementById('recovery-error');
-          const otp = String(fd.get('recoveryOtp') || '').replace(/\D/g, '');
-          const expectedRecOtp = getPendingOtp('recovery');
-          const newPwd = String(fd.get('newPassword') || '').trim();
-          if (!expectedRecOtp || otp !== expectedRecOtp) {
-            errEl.textContent = !expectedRecOtp ? 'Reset OTP expired — click Send Username & Reset OTP again.' : 'Incorrect 6-digit reset OTP. Check the latest email in your Gmail inbox.';
-            errEl.classList.remove('hidden');
-            return;
-          }
-          if (newPwd.length < 4) {
-            errEl.textContent = 'New password must be at least 4 characters.';
-            errEl.classList.remove('hidden');
-            return;
-          }
-          errEl.classList.add('hidden');
-          state.data.settings.accountPassword = newPwd;
-          clearPendingOtp('recovery');
-          saveState();
-          document.getElementById('recovery-otp-input').value = '';
-          document.getElementById('recovery-new-password').value = '';
-          state.loginMode = 'password';
-          renderShell();
-          showToast('Password updated! You can now sign in with your new password.');
           return;
         }
         if (e.target.id === 'login-pin-form') {
@@ -3580,8 +2975,8 @@
           const password = String(fd.get('password') || '').trim();
           const p1 = String(fd.get('newPin') || '').trim();
           const p2 = String(fd.get('confirmPin') || '').trim();
-          if (!shopName || !username) {
-            errEl.textContent = 'Please enter both your shop name and username.';
+          if (!shopName || username.length < 3) {
+            errEl.textContent = 'Please enter your shop name and a unique username (min 3 characters).';
             errEl.classList.remove('hidden');
             return;
           }
@@ -3646,7 +3041,6 @@
           s.driveFolderLink = String(fd.get('driveFolderLink') || '').trim();
           s.driveBackupFile = String(fd.get('driveBackupFile') || 'bhadrecha_electronics_data.json').trim();
           s.googleClientId = String(fd.get('googleClientId') || '').trim();
-          s.driveSyncUrl = String(fd.get('driveSyncUrl') || '').trim();
           s.autoDriveSync = fd.get('autoDriveSync') === 'on';
           s.requireLogin = fd.get('requireLogin') === 'on';
           saveState(); render(); showToast('Account & Google Drive settings saved');
