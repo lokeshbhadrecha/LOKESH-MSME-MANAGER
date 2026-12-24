@@ -67,6 +67,7 @@
             <span>Continue with Google</span>
           </button>
           <p id="welcome-google-note" class="text-[11px] text-emerald-700 font-medium text-center">Automatic Google Drive backup &amp; multi-device sync</p>
+          <p id="welcome-google-error" class="hidden text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 text-center leading-relaxed"></p>
 
           <div class="relative flex items-center py-1">
             <div class="flex-grow border-t border-slate-200"></div>
@@ -529,9 +530,9 @@
             username: 'Lokesh Badrecha',
             accountEmail: 'lokeshbadrecha@gmail.com',
             recoveryEmail: 'lokeshbadrecha@gmail.com',
-            accountPassword: '',
-            accountPin: '',
-            pinConfigured: false,
+            accountPassword: '12121212',
+            accountPin: '1234',
+            pinConfigured: true,
             hasSignedInOnce: false,
             driveAuthorized: true,
             requireLogin: true,
@@ -632,14 +633,6 @@
         chartInstance: null
       };
 
-      // Clears the preset password and PIN that nobody chose.
-      function dropPresetCredentials(s) {
-        const preset = String(s.accountPin) === '1234' && String(s.accountPassword) === '12121212' && !s.googleCredentialsConfigured;
-        if (preset || !s.accountPin) {
-          s.accountPin = ''; s.accountPassword = ''; s.pinConfigured = false; s.hasSignedInOnce = false;
-        }
-      }
-
       function loadState() {
         const defaults = buildSeedData();
         try {
@@ -662,8 +655,7 @@
               if (!state.data.settings.googleClientId) state.data.settings.googleClientId = defaults.settings.googleClientId;
               if (!Array.isArray(state.data.wholesalers)) state.data.wholesalers = buildSeedWholesalers();
               state.data.cashbook = state.data.cashbook.map((e) => Object.assign({ status: 'paid', customerId: '', customerName: '' }, e));
-              dropPresetCredentials(state.data.settings);
-              state.locked = !state.data.settings.pinConfigured || (state.data.settings.requireLogin !== false && !isSessionUnlocked());
+              state.locked = state.data.settings.requireLogin !== false && !isSessionUnlocked();
               if (state.data.settings.hasSignedInOnce && state.data.settings.pinConfigured) {
                 state.loginMode = 'pin';
               }
@@ -1035,7 +1027,6 @@
             state.data.settings.googleDriveFileId = preservedFileId;
             state.data.settings.driveAuthorized = true;
             state.data.settings.lastSyncedAt = new Date().toLocaleString('en-IN');
-            dropPresetCredentials(state.data.settings);
             saveState(false);
             render();
             if (!silent) showToast('Restored latest data from your Google Drive!');
@@ -1082,79 +1073,156 @@
         openModal('Set Up Google Sign-In (One-Time)', html);
       }
 
+      function showGoogleAuthError(msg) {
+        const errEl = document.getElementById('welcome-google-error');
+        if (errEl) {
+          errEl.textContent = msg;
+          errEl.classList.remove('hidden');
+        }
+        const btn = document.getElementById('btn-google-signin');
+        if (btn) {
+          btn.disabled = false;
+          const span = btn.querySelector('span');
+          if (span) span.textContent = 'Continue with Google';
+        }
+        showToast(msg, 'error');
+      }
+
+      function fetchWithTimeout(url, options, ms = 4500) {
+        const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        let timer = null;
+        const opts = Object.assign({}, options || {});
+        if (controller) {
+          opts.signal = controller.signal;
+          timer = setTimeout(() => { try { controller.abort(); } catch (e) {} }, ms);
+        }
+        return fetch(url, opts).finally(() => { if (timer) clearTimeout(timer); });
+      }
+
       function startGoogleSignIn() {
         const s = state.data.settings;
         const clientId = String(s.googleClientId || '').trim();
+        const errEl = document.getElementById('welcome-google-error');
+        if (errEl) errEl.classList.add('hidden');
         if (!clientId) {
           openGoogleSetupModal();
           return;
         }
         if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
-          showToast('Google Sign-In script is still loading. Check your internet connection and tap again.', 'error');
+          showGoogleAuthError('Google Sign-In is still loading. Check your internet connection and tap again.');
           return;
         }
+        const btn = document.getElementById('btn-google-signin');
+        if (btn) {
+          btn.disabled = true;
+          const span = btn.querySelector('span');
+          if (span) span.textContent = 'Opening Google Sign-In...';
+        }
+        const resetBtn = () => {
+          if (btn) {
+            btn.disabled = false;
+            const span = btn.querySelector('span');
+            if (span) span.textContent = 'Continue with Google';
+          }
+        };
         try {
           const tokenClient = window.google.accounts.oauth2.initTokenClient({
             client_id: clientId,
             scope: 'https://www.googleapis.com/auth/drive.file email profile',
-            callback: async (tokenResponse) => {
-              if (!tokenResponse || tokenResponse.error || !tokenResponse.access_token) {
-                showToast('Google Sign-In was cancelled or failed.', 'error');
-                return;
-              }
-              state.googleAccessToken = tokenResponse.access_token;
-              try {
-                const profileRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-                  headers: { Authorization: `Bearer ${state.googleAccessToken}` }
-                });
-                if (profileRes.ok) {
-                  const profile = await profileRes.json();
-                  if (profile.email) {
-                    s.accountEmail = profile.email;
-                    s.recoveryEmail = profile.email;
-                  }
-                  if (profile.name && (!s.username || s.username === 'Lokesh Badrecha')) {
-                    s.username = profile.name;
-                  }
-                }
-              } catch (e) {}
-              s.driveAuthorized = true;
-              saveState(false);
-              // Check if a backup file already exists in this user's Drive
-              let restoredBackup = false;
-              try {
-                const existing = await findGoogleDriveBackupFile(state.googleAccessToken, s.driveBackupFile);
-                if (existing && existing.id) {
-                  s.googleDriveFileId = existing.id;
-                  restoredBackup = await syncViaGoogleDriveApi('pull', true);
-                }
-              } catch (e) {}
-
-              const activeSettings = state.data.settings;
-              activeSettings.driveAuthorized = true;
-
-              if (restoredBackup && activeSettings.pinConfigured) {
-                activeSettings.hasSignedInOnce = true;
-                saveState(false);
-                showToast(`Welcome back! Restored latest Drive backup for ${activeSettings.accountEmail}`);
-                setSessionUnlocked(true);
-                state.locked = false;
-                document.getElementById('login-screen').classList.add('hidden');
-                render();
+            error_callback: (err) => {
+              resetBtn();
+              const reason = (err && (err.message || err.type)) ? String(err.message || err.type) : 'cancelled';
+              if (reason === 'popup_closed') {
+                showGoogleAuthError('Google Sign-In popup was closed before finishing. Please try again.');
+              } else if (reason === 'popup_failed_to_open') {
+                showGoogleAuthError('Popup blocked by browser. Allow popups for this site and tap Continue with Google again.');
               } else {
-                showToast(`Google verified (${activeSettings.accountEmail})! Now set your PC Username & Password.`);
-                state.loginMode = 'google_setup_credentials';
-                syncLoginTabs();
+                showGoogleAuthError('Google Sign-In error: ' + reason);
+              }
+            },
+            callback: async (tokenResponse) => {
+              try {
+                if (!tokenResponse || tokenResponse.error || !tokenResponse.access_token) {
+                  const detail = tokenResponse && (tokenResponse.error_description || tokenResponse.error);
+                  showGoogleAuthError(detail ? ('Google Sign-In failed: ' + detail) : 'Google Sign-In was cancelled or failed.');
+                  return;
+                }
+                state.googleAccessToken = tokenResponse.access_token;
+                if (btn) {
+                  const span = btn.querySelector('span');
+                  if (span) span.textContent = 'Verifying account...';
+                }
+
+                // 1. Fetch verified Google profile email/name (with timeout so nothing ever hangs)
+                try {
+                  const profileRes = await fetchWithTimeout('https://www.googleapis.com/oauth2/v3/userinfo', {
+                    headers: { Authorization: `Bearer ${state.googleAccessToken}` }
+                  }, 4500);
+                  if (profileRes.ok) {
+                    const profile = await profileRes.json();
+                    if (profile.email) {
+                      state.data.settings.accountEmail = profile.email;
+                      state.data.settings.recoveryEmail = profile.email;
+                    }
+                    if (profile.name && (!state.data.settings.username || state.data.settings.username === 'Lokesh Badrecha')) {
+                      state.data.settings.username = profile.name;
+                    }
+                  }
+                } catch (e) {}
+
+                // 2. Check if a previous Drive backup already exists for this Google ID
+                let restoredBackup = false;
+                try {
+                  const existing = await findGoogleDriveBackupFile(state.googleAccessToken, state.data.settings.driveBackupFile);
+                  if (existing && existing.id) {
+                    state.data.settings.googleDriveFileId = existing.id;
+                    restoredBackup = await syncViaGoogleDriveApi('pull', true);
+                  }
+                } catch (e) {}
+
+                const activeSettings = state.data.settings;
+                activeSettings.driveAuthorized = true;
+                resetBtn();
+
+                // 3. Only skip credential setup if a restored Drive backup ALREADY has saved credentials
+                if (restoredBackup && activeSettings.googleCredentialsConfigured === true && activeSettings.username && activeSettings.accountPassword && activeSettings.pinConfigured) {
+                  activeSettings.hasSignedInOnce = true;
+                  saveState(false);
+                  setSessionUnlocked(true);
+                  state.locked = false;
+                  document.getElementById('login-screen').classList.add('hidden');
+                  render();
+                  showToast(`Welcome back! Restored Drive backup for ${activeSettings.accountEmail}`);
+                } else {
+                  // Force first-time Username, Password & 4-Digit Quick PIN setup!
+                  state.locked = true;
+                  state.loginMode = 'google_setup_credentials';
+                  document.getElementById('login-screen').classList.remove('hidden');
+                  syncLoginTabs();
+                  showToast(`Google connected (${activeSettings.accountEmail})! Now set your Username, Password & PIN.`);
+                }
+              } catch (cbErr) {
+                resetBtn();
+                // Even if Drive check hit a snag, STILL route to credential setup since Google auth succeeded!
+                if (state.googleAccessToken) {
+                  state.locked = true;
+                  state.loginMode = 'google_setup_credentials';
+                  document.getElementById('login-screen').classList.remove('hidden');
+                  syncLoginTabs();
+                  showToast('Google verified! Please create your Username, Password & 4-Digit PIN.');
+                } else {
+                  showGoogleAuthError('Could not complete Google Sign-In. Please try again.');
+                }
               }
             }
           });
           tokenClient.requestAccessToken({ prompt: 'consent' });
         } catch (err) {
-          showToast('Could not start Google Sign-In. Verify your OAuth Client ID and authorized origin.', 'error');
+          showGoogleAuthError('Could not start Google Sign-In. Check that https://lokeshbhadrecha.github.io is added to your OAuth Client ID Authorized JavaScript origins.');
         }
       }
 
-      // ---------- Cloud Sync & Automated Broadcast ----------
+            // ---------- Cloud Sync & Automated Broadcast ----------
       async function runCloudSync(direction = 'push', silent = false) {
         if (!state.googleAccessToken) {
           if (!silent) {
@@ -1290,10 +1358,6 @@
 
       // ---------- Shell & Login ----------
       function syncLoginTabs() {
-        if (!state.data.settings.pinConfigured) {
-          if (state.googleAccessToken && state.loginMode !== 'setup_pin') state.loginMode = 'google_setup_credentials';
-          else if (state.loginMode === 'pin') state.loginMode = 'welcome';
-        }
         const mode = state.loginMode;
         const backBtn = document.getElementById('btn-auth-back');
         if (backBtn) backBtn.classList.toggle('hidden', mode === 'welcome' || mode === 'setup_pin' || mode === 'pin' || mode === 'google_setup_credentials');
@@ -1315,14 +1379,18 @@
             const sn = document.getElementById('gc-shop-name');
             if (sn && !sn.value) sn.value = gs.shopName || 'Bhadrecha Electronics';
             const un = document.getElementById('gc-username');
-            if (un && !un.value) un.value = gs.username || '';
+            if (un) { if (!un.value) un.value = gs.username || ''; setTimeout(() => { try { un.focus(); } catch (e) {} }, 120); }
+            const pw = document.getElementById('gc-password'); if (pw) pw.value = '';
+            const p1 = document.getElementById('gc-pin-1'); if (p1) p1.value = '';
+            const p2 = document.getElementById('gc-pin-2'); if (p2) p2.value = '';
+            const gErr = document.getElementById('gc-error'); if (gErr) gErr.classList.add('hidden');
           }
         }
 
         const pinShortcut = document.getElementById('welcome-pin-shortcut');
         if (pinShortcut) pinShortcut.classList.toggle('hidden', !(state.data.settings.hasSignedInOnce && state.data.settings.pinConfigured));
         const gNote = document.getElementById('welcome-google-note');
-        if (gNote) gNote.textContent = 'Ready! Sign in with your Google account for automatic private Drive backup.';
+        if (gNote) gNote.textContent = 'Automatic Google Drive backup & multi-device sync';
 
 
         if (window.lucide) window.lucide.createIcons();
@@ -2557,7 +2625,7 @@
 
       // ---------- Events ----------
       document.addEventListener('click', (e) => {
-        if (e.target.closest('#btn-go-signup') || e.target.closest('#btn-pin-switch-signup') || e.target.closest('#btn-inapp-create-account')) {
+        if (e.target.closest('#btn-pin-switch-signup') || e.target.closest('#btn-inapp-create-account')) {
           state.locked = true;
           state.loginMode = 'signup';
           renderShell();
@@ -2760,6 +2828,11 @@
           const expectedPwd = String(s.accountPassword || '').trim();
           const okUser = u && (u === expectedUser || (expectedEmail && u === expectedEmail));
           const okPwd = p && p === expectedPwd;
+          if (!s.googleCredentialsConfigured && !s.hasSignedInOnce) {
+            errEl.textContent = 'No custom username & password set up yet. Tap ← Back and click "Continue with Google" first to create yours.';
+            errEl.classList.remove('hidden');
+            return;
+          }
           if (!okUser || !okPwd) {
             errEl.textContent = 'Incorrect username or password. You can also sign in with "Continue with Google".';
             errEl.classList.remove('hidden');
@@ -2844,7 +2917,7 @@
         if (e.target.id === 'login-pin-form') {
           e.preventDefault();
           const fd = new FormData(e.target), pin = String(fd.get('pin') || '').trim(), errEl = document.getElementById('login-pin-error');
-          if (pin === String(state.data.settings.accountPin).trim()) {
+          if (pin === String(state.data.settings.accountPin || '1234').trim()) {
             state.data.settings.hasSignedInOnce = true;
             saveState(false);
             setSessionUnlocked(true); state.locked = false; errEl.classList.add('hidden'); document.getElementById('login-pin-input').value = ''; render(); showToast(`Unlocked — ${state.data.settings.username}`);
